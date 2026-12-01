@@ -1,0 +1,11 @@
+# "Grey" theme: black and white, with colour kept for patient status only (always with a word).
+# Dark mode is switched inside the app (top bar).
+[theme]
+base = "light"
+primaryColor = "#18181B"
+backgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F4F4F5"
+textColor = "#18181B"
+
+[browser]
+gatherUsageStats = false
