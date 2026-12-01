@@ -1,0 +1,5 @@
+# The ingest worker may only read. A device logs in with its patient ID and may only write its own topic.
+user ingest
+topic read smartvitals/+/vitals
+
+pattern write smartvitals/%u/vitals
