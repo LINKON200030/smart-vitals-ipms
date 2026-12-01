@@ -59,6 +59,8 @@ pytest -q                                   # 29 tests, about 40 seconds
 # Full system (needs Docker)
 python scripts/setup.py                     # creates .env, TLS certificates and MQTT logins; prints the demo passwords
 docker compose up --build                   # then open http://localhost:8501
+# "password authentication failed" for the db? The database volume is from an older .env.
+# Reset it with:  docker compose down -v   then   docker compose up --build
 
 # Quick look without Docker or MQTT (SQLite, readings fed straight into the pipeline)
 sh scripts/run_local.sh                     # logins: dr.patel / patel-demo-1, dr.jones / jones-demo-1,
