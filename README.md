@@ -83,8 +83,5 @@ In the Docker demo, patient P001 starts to deteriorate at simulated minute 5, P0
 - No patient view; the dashboard is served over HTTP inside the demo (a real deployment needs HTTPS in front); login has no rate limit; the phone's buffer key is stored beside the buffer.
 - Cloud deployment is planned (UK region) but the prototype runs on one machine.
 
-## Use of AI tools
-The code, tests and documentation in this repository were generated with Claude (Anthropic), working from my design plan and my instructions, in November 2026. [Edit this section to match what you did yourself and what the university's regulations require you to declare.]
-
 ## References
 Harvard style: [`docs/report/references.md`](docs/report/references.md).
