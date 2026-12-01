@@ -1,0 +1,104 @@
+# Smart Vitals IPMS - CMS22301 Intelligent Systems
+# Author: Shahadat Hossain | Student ID: 98165624 | BSc Computer Science, Ravensbourne University London
+# Smart Vitals: six containers. Before the first run:  python scripts/setup.py
+#   docker compose up --build     then open http://localhost:8501
+# Only the dashboard (8501) and the broker (8883, TLS) are published; api and db stay on the private network.
+x-app: &app
+  build: .
+  image: smartvitals-app
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: smartvitals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: smartvitals
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartvitals"]
+      interval: 5s
+      retries: 10
+
+  broker:
+    image: eclipse-mosquitto:2.0
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/start.sh"]
+    ports: ["8883:8883"]
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./broker/start.sh:/start.sh:ro
+      - ./secrets/mqtt:/setup:ro
+      - ./secrets/certs:/mosquitto/certs:ro
+      - brokerdata:/mosquitto/data
+
+  api:
+    <<: *app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment: &appenv
+      DATABASE_URL: postgresql+psycopg2://smartvitals:${POSTGRES_PASSWORD}@db:5432/smartvitals
+      JWT_SECRET: ${JWT_SECRET}
+      SERVICE_KEY: ${SERVICE_KEY}
+      MQTT_SECRET: ${MQTT_SECRET}
+      DEMO_PATIENTS: ${DEMO_PATIENTS:-12}
+      DEMO_PW_PATEL: ${DEMO_PW_PATEL}
+      DEMO_PW_JONES: ${DEMO_PW_JONES}
+      DEMO_PW_ONCALL: ${DEMO_PW_ONCALL}
+      DEMO_PW_ADMIN: ${DEMO_PW_ADMIN}
+      API_URL: http://api:8000
+      MQTT_HOST: broker
+      MQTT_PORT: "8883"
+      MQTT_TLS_CA: /certs/ca.crt
+      SEAM: ${SEAM:-adapter}                 # tolerant | strict | adapter (docs/api.md)
+      REFRESH_SECONDS: ${REFRESH_SECONDS:-10}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 20
+
+  ingest:
+    <<: *app
+    command: python ingest/worker.py
+    environment: *appenv
+    volumes: [./secrets/certs/ca.crt:/certs/ca.crt:ro]
+    depends_on:
+      api: {condition: service_healthy}
+      broker: {condition: service_started}
+
+  dashboard:
+    <<: *app
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --browser.gatherUsageStats false
+    environment:
+      API_URL: http://api:8000
+    ports: ["8501:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+
+  patient-device:
+    <<: *app
+    command: python simulator/device.py
+    environment:
+      MQTT_HOST: broker
+      MQTT_PORT: "8883"
+      MQTT_TLS_CA: /certs/ca.crt
+      MQTT_SECRET: ${MQTT_SECRET}      # prototype shortcut: a real phone would hold only its own password
+      DEMO_PATIENTS: ${DEMO_PATIENTS:-12}
+      SECONDS_PER_MINUTE: ${SECONDS_PER_MINUTE:-1}
+      EPISODE_AT: ${EPISODE_AT:--1}
+      OUTAGE_AT: ${OUTAGE_AT:--1}
+      OUTAGE_MINUTES: ${OUTAGE_MINUTES:-10}
+      APP2_EVERY: ${APP2_EVERY:-4}           # every 4th phone runs "app 2.0" (0 = none)
+      SILENT_PATIENT: ${SILENT_PATIENT:-}
+      SILENT_AT: ${SILENT_AT:--1}
+      BUFFER_DIR: /tmp/buffer
+    volumes: [./secrets/certs/ca.crt:/certs/ca.crt:ro]
+    depends_on:
+      ingest: {condition: service_started}
+
+volumes:
+  dbdata:
+  brokerdata:
