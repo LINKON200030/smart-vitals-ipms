@@ -57,8 +57,8 @@ def main():
     mqtt_secret = secrets.token_hex(24)
     pw = lambda name: hmac.new(mqtt_secret.encode(), name.encode(), hashlib.sha256).hexdigest()[:32]  # noqa: E731
     users = ["ingest"] + [f"P{i + 1:03d}" for i in range(PATIENTS)]
-    (OUT / "mqtt" / "passwd").write_text("".join(f"{u}:{pw(u)}\n" for u in users))
-    (OUT / "mqtt" / "acl").write_text((ROOT / "broker" / "acl").read_text())
+    (OUT / "mqtt" / "passwd").write_text("".join(f"{u}:{pw(u)}\n" for u in users), newline="\n")
+    (OUT / "mqtt" / "acl").write_text((ROOT / "broker" / "acl").read_text(), newline="\n")
 
     demo = {u: secrets.token_urlsafe(9) for u in ("PATEL", "JONES", "ONCALL", "ADMIN")}
     env.write_text("\n".join([
@@ -66,7 +66,7 @@ def main():
         f"SERVICE_KEY={secrets.token_hex(24)}", f"MQTT_SECRET={mqtt_secret}", f"DEMO_PATIENTS={PATIENTS}",
         *[f"DEMO_PW_{u}={p}" for u, p in demo.items()],
         "SECONDS_PER_MINUTE=1", "EPISODE_AT=5", "OUTAGE_AT=40", "OUTAGE_MINUTES=10",
-        "SEAM=adapter", "REFRESH_SECONDS=10", "APP2_EVERY=4", "SILENT_PATIENT=P009", "SILENT_AT=30", ""]))
+        "SEAM=adapter", "REFRESH_SECONDS=10", "APP2_EVERY=4", "SILENT_PATIENT=P009", "SILENT_AT=30", ""]), newline="\n")
     print("Created .env and secrets/. Demo logins for the dashboard (http://localhost:8501):")
     for user, key in (("dr.patel", "PATEL"), ("dr.jones", "JONES"), ("oncall", "ONCALL"), ("admin", "ADMIN")):
         print(f"  {user:9s} {demo[key]}")

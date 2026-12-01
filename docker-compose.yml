@@ -25,7 +25,7 @@ services:
   broker:
     image: eclipse-mosquitto:2.0
     restart: unless-stopped
-    entrypoint: ["/bin/sh", "/start.sh"]
+    entrypoint: ["/bin/sh", "-c", "tr -d '\\r' < /start.sh > /tmp/start.sh && exec /bin/sh /tmp/start.sh"]   # strips Windows line endings
     ports: ["8883:8883"]
     volumes:
       - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
