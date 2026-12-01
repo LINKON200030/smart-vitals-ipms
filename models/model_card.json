@@ -1,0 +1,259 @@
+{
+  "name": "Smart Vitals status classifier",
+  "version": "2026.11.23",
+  "type": "HistGradientBoostingClassifier (scikit-learn)",
+  "labels": [
+    "Normal",
+    "Warning",
+    "Critical"
+  ],
+  "features": [
+    "risk_level",
+    "diabetes",
+    "spo2_scale",
+    "has_glucose",
+    "heart_rate",
+    "spo2",
+    "systolic_bp",
+    "diastolic_bp",
+    "temperature",
+    "glucose",
+    "heart_rate_mean5",
+    "heart_rate_mean15",
+    "heart_rate_std15",
+    "heart_rate_vs_base",
+    "spo2_mean5",
+    "spo2_mean15",
+    "spo2_std15",
+    "spo2_vs_base",
+    "systolic_bp_mean5",
+    "systolic_bp_mean15",
+    "systolic_bp_std15",
+    "systolic_bp_vs_base",
+    "diastolic_bp_mean5",
+    "diastolic_bp_mean15",
+    "diastolic_bp_std15",
+    "diastolic_bp_vs_base",
+    "temperature_mean5",
+    "temperature_mean15",
+    "temperature_std15",
+    "temperature_vs_base",
+    "glucose_mean5",
+    "glucose_mean15",
+    "glucose_std15",
+    "glucose_vs_base",
+    "missing15"
+  ],
+  "critical_threshold": 0.43,
+  "data": {
+    "source": "simulated (smartvitals.simulate, seed 7)",
+    "patients": 120,
+    "readings": 337536,
+    "train_patients": 96,
+    "test_patients": 24,
+    "class_share_percent": {
+      "Normal": 92.16,
+      "Warning": 4.4,
+      "Critical": 3.44
+    }
+  },
+  "cross_validation_at_threshold": {
+    "threshold": 0.43,
+    "critical_recall": 0.921,
+    "critical_precision": 0.914,
+    "macro_f1": 0.906,
+    "accuracy": 0.98,
+    "false_critical_per_100_normal": 0.0
+  },
+  "test_unseen_patients": {
+    "critical_recall": 0.927,
+    "critical_precision": 0.939,
+    "macro_f1": 0.923,
+    "accuracy": 0.988,
+    "false_critical_per_100_normal": 0.0
+  },
+  "false_critical_minutes_per_patient_day": 2.3,
+  "confusion_matrix_rows_true_cols_predicted": [
+    [
+      62888,
+      489,
+      0
+    ],
+    [
+      104,
+      2175,
+      107
+    ],
+    [
+      0,
+      131,
+      1653
+    ]
+  ],
+  "fairness": {
+    "Low risk": {
+      "readings": 31015,
+      "critical_readings": 627,
+      "critical_recall": 0.915,
+      "false_critical_per_100_normal": 0.0
+    },
+    "Medium risk": {
+      "readings": 22449,
+      "critical_readings": 766,
+      "critical_recall": 0.952,
+      "false_critical_per_100_normal": 0.0
+    },
+    "High risk": {
+      "readings": 14083,
+      "critical_readings": 391,
+      "critical_recall": 0.895,
+      "false_critical_per_100_normal": 0.0
+    },
+    "Diabetic": {
+      "readings": 30927,
+      "critical_readings": 637,
+      "critical_recall": 0.915,
+      "false_critical_per_100_normal": 0.0
+    },
+    "Not diabetic": {
+      "readings": 36620,
+      "critical_readings": 1147,
+      "critical_recall": 0.933,
+      "false_critical_per_100_normal": 0.0
+    },
+    "COPD (SpO2 scale 2)": {
+      "readings": 5615,
+      "critical_readings": 15,
+      "critical_recall": 0.933,
+      "false_critical_per_100_normal": 0.0
+    }
+  },
+  "by_sensor_fault": {
+    "none": {
+      "readings": 58516,
+      "critical_readings": 1536,
+      "critical_recall": 0.924,
+      "false_critical_per_100_normal": 0.0
+    },
+    "dropout": {
+      "readings": 6833,
+      "critical_readings": 182,
+      "critical_recall": 0.934,
+      "false_critical_per_100_normal": 0.0
+    },
+    "artefact": {
+      "readings": 885,
+      "critical_readings": 25,
+      "critical_recall": 0.96,
+      "false_critical_per_100_normal": 0.0
+    },
+    "frozen": {
+      "readings": 1119,
+      "critical_readings": 34,
+      "critical_recall": 1.0,
+      "false_critical_per_100_normal": 0.0
+    },
+    "impossible": {
+      "readings": 194,
+      "critical_readings": 7,
+      "critical_recall": 0.857,
+      "false_critical_per_100_normal": 0.0
+    }
+  },
+  "edge_tree": {
+    "critical_recall": 0.888,
+    "critical_precision": 0.477,
+    "size_kb": 3.2
+  },
+  "model_size_kb": 339.4,
+  "comparison": [
+    {
+      "model": "Most-frequent baseline",
+      "features": "-",
+      "critical_recall": 0.0,
+      "critical_precision": 0.0,
+      "macro_f1": 0.323,
+      "accuracy": 0.938,
+      "false_critical_per_100_normal": 0.0
+    },
+    {
+      "model": "NEWS2-style rule (no ML)",
+      "features": "raw reading",
+      "critical_recall": 0.911,
+      "critical_precision": 0.639,
+      "macro_f1": 0.788,
+      "accuracy": 0.957,
+      "false_critical_per_100_normal": 1.05
+    },
+    {
+      "model": "Logistic regression",
+      "features": "now",
+      "critical_recall": 0.533,
+      "critical_precision": 0.569,
+      "macro_f1": 0.627,
+      "accuracy": 0.912,
+      "false_critical_per_100_normal": 0.46,
+      "ms_per_reading": 0.0004
+    },
+    {
+      "model": "Logistic regression",
+      "features": "now + 15-min trends",
+      "critical_recall": 0.571,
+      "critical_precision": 0.707,
+      "macro_f1": 0.685,
+      "accuracy": 0.936,
+      "false_critical_per_100_normal": 0.01,
+      "ms_per_reading": 0.001
+    },
+    {
+      "model": "Random forest",
+      "features": "now",
+      "critical_recall": 0.883,
+      "critical_precision": 0.727,
+      "macro_f1": 0.826,
+      "accuracy": 0.967,
+      "false_critical_per_100_normal": 0.66,
+      "ms_per_reading": 0.0025
+    },
+    {
+      "model": "Random forest",
+      "features": "now + 15-min trends",
+      "critical_recall": 0.914,
+      "critical_precision": 0.899,
+      "macro_f1": 0.877,
+      "accuracy": 0.977,
+      "false_critical_per_100_normal": 0.09,
+      "ms_per_reading": 0.0026
+    },
+    {
+      "model": "Gradient boosting",
+      "features": "now",
+      "critical_recall": 0.878,
+      "critical_precision": 0.729,
+      "macro_f1": 0.829,
+      "accuracy": 0.968,
+      "false_critical_per_100_normal": 0.65,
+      "ms_per_reading": 0.0037
+    },
+    {
+      "model": "Gradient boosting",
+      "features": "now + 15-min trends",
+      "critical_recall": 0.92,
+      "critical_precision": 0.943,
+      "macro_f1": 0.922,
+      "accuracy": 0.988,
+      "false_critical_per_100_normal": 0.0,
+      "ms_per_reading": 0.0055
+    },
+    {
+      "model": "Gradient boosting, tuned cut-off (FINAL)",
+      "features": "now + 15-min trends",
+      "critical_recall": 0.927,
+      "critical_precision": 0.939,
+      "macro_f1": 0.923,
+      "accuracy": 0.988,
+      "false_critical_per_100_normal": 0.0
+    }
+  ],
+  "limits": "Trained and tested on simulated patients only. Labels come from a NEWS2-inspired rule on the simulator's true values. Not validated on real patients; not a medical device."
+}
