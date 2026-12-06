@@ -10,9 +10,6 @@ and colour always comes with a word. Only live signals move: a pulsing dot on a 
 a heart that beats at the patient's real, latest heart rate. No waveform is ever invented, and all motion stops when the
 computer asks for reduced motion.
 
-AI is kept small: an "Ask AI" button that answers from the live board, and an AI alert that pops up on its own when a
-patient is paged.
-
 Run:  streamlit run dashboard/app.py      (needs the API; set API_URL if it is not on localhost:8000)
 """
 from __future__ import annotations
@@ -135,24 +132,15 @@ button[data-testid^="stBaseButton-secondary"] p, [data-testid="stPopover"] butto
 button[data-testid^="stBaseButton-primary"] {border-radius: 13px; border: none; background: var(--ink); color: var(--bg); font-weight: 800;}
 button[data-testid^="stBaseButton-primary"] p {color: var(--bg) !important;}
 button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); background: var(--ink); color: var(--bg);}
-[class*="st-key-ack-"] button[data-testid^="stBaseButton-primary"], .st-key-aiview button {background: var(--red) !important; border: none;}
-[class*="st-key-ack-"] button[data-testid^="stBaseButton-primary"] p, .st-key-aiview button p {color: #fff !important;}
+[class*="st-key-ack-"] button[data-testid^="stBaseButton-primary"] {background: var(--red) !important; border: none;}
+[class*="st-key-ack-"] button[data-testid^="stBaseButton-primary"] p {color: #fff !important;}
 [data-testid="stPopoverBody"], [data-testid="stToast"] {background: var(--card) !important; border: 1px solid var(--line);
   border-radius: 18px; box-shadow: var(--shadow);}
 [data-testid="stPopoverBody"] * {color: var(--ink);}
-button[data-variant="pills"] {background: var(--card2) !important; border: 1px solid var(--line) !important; border-radius: 999px !important;}
-button[data-variant="pills"] p {color: var(--ink) !important; font-weight: 600;}
-button[data-variant="pills"][aria-checked="true"] {background: var(--ink) !important;}
-button[data-variant="pills"][aria-checked="true"] p {color: var(--bg) !important;}
 [data-testid="stToggle"] p, [data-testid="stCheckbox"] p {font-weight: 600;}
 .st-key-live label > div:nth-of-type(1) {background: var(--faint) !important;}
 .st-key-live label[data-selected="true"] > div:nth-of-type(1) {background: var(--green) !important;}
 .st-key-live label > div:nth-of-type(1) > div {background: #fff !important;}
-.sv-ai {display: inline-block; width: 16px; height: 16px; border-radius: 50%%; vertical-align: -3px; margin-right: 8px;
-  background: radial-gradient(circle at 35%% 30%%, #fff, %(grey)s 70%%); animation: sv-glow 2.8s ease-in-out infinite;}
-@keyframes sv-glow {0%%, 100%% {opacity: .65;} 50%% {opacity: 1;}}
-.sv-answer {font-size: .86rem; line-height: 1.55; padding: 12px 14px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line);}
-.sv-answer small {display: block; color: var(--muted); font-size: .7rem; margin-top: 6px;}
 
 /* Page titles */
 .sv-hero {display: flex; align-items: center; gap: 14px; margin: 14px 4px 14px;}
@@ -208,15 +196,6 @@ button[data-variant="pills"][aria-checked="true"] p {color: var(--bg) !important
 .sv-why {font-size: .8rem; color: var(--ink); margin: 8px 0 2px; padding: 9px 12px; border-radius: 14px;
   background: color-mix(in srgb, var(--c) 7%%, var(--card)); border: 1px solid color-mix(in srgb, var(--c) 22%%, transparent);}
 .sv-why b {color: var(--c);} .sv-muted {color: var(--muted); font-size: .74rem;}
-
-/* The AI alert: pops up on its own, bottom right */
-.st-key-aialert {position: fixed; right: 24px; bottom: 24px; width: 360px; z-index: 1001; padding: 16px; border-radius: 18px;
-  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--red); box-shadow: 0 24px 50px -20px rgba(0,0,0,.45);
-  animation: sv-in .45s ease-out;}
-@keyframes sv-in {from {transform: translateY(16px); opacity: 0;} to {transform: none; opacity: 1;}}
-.sv-aihead {display: flex; align-items: center; gap: 4px; font-size: .8rem;} .sv-aihead b {color: var(--ink);}
-.sv-aihead span {color: var(--muted); margin-left: 6px; font-size: .74rem;}
-.sv-aitext {font-size: .88rem; line-height: 1.5; margin-top: 8px;} .sv-aitext span {color: var(--muted);}
 
 /* Patient page */
 .sv-metricish {padding: 12px 16px; border-radius: 16px; min-height: 100%%;}
@@ -409,31 +388,25 @@ def go_alerts():
 
 
 def topbar(alerts: list, refresh: int) -> bool:
-    """As in the design: search, Ask AI, live, alerts bell, light/dark, who is logged in, log out."""
+    """As in the design: search, live, alerts bell, light/dark, who is logged in, log out."""
     role, user = st.session_state["role"], st.session_state["user"]
     with st.container(key="topbar"):
-        c = st.columns([3.0, 1.05, 1.85, 0.6, 0.95, 1.5, 1.05], vertical_alignment="center")
+        c = st.columns([4.0, 1.85, 0.6, 0.95, 1.5, 1.05], vertical_alignment="center")
         c[0].text_input("Search", key="search", placeholder="Search patients", icon=":material/search:")
-        with c[1].popover("Ask AI", icon=":material/auto_awesome:", width="stretch"):
-            ask_ai()
-        live = c[2].toggle(f"Live · every {refresh} s", value=True, key="live", help="Turn off while you fill in a form.")
-        c[3].button(str(len(alerts)), key="bell", icon=":material/notifications:", on_click=go_alerts,
+        live = c[1].toggle(f"Live · every {refresh} s", value=True, key="live", help="Turn off while you fill in a form.")
+        c[2].button(str(len(alerts)), key="bell", icon=":material/notifications:", on_click=go_alerts,
                     help="Open alerts", width="stretch")
-        with c[4]:
+        with c[3]:
             st.segmented_control("Theme", ["Light", "Dark"], default="Light", key="theme", label_visibility="collapsed",
                                  format_func=lambda t: ":material/light_mode:" if t == "Light" else ":material/dark_mode:")
         initials = "".join(w[0] for w in user.replace(".", " ").split()[:2]).upper()
         name = user.replace("dr.", "Dr ").title() if user.startswith("dr.") else user
-        c[5].markdown(f'<div class="sv-user"><span class="sv-avatar">{initials}</span><span><b>{name}</b>'
+        c[4].markdown(f'<div class="sv-user"><span class="sv-avatar">{initials}</span><span><b>{name}</b>'
                       f'<small>{role.title()}</small></span></div>', unsafe_allow_html=True)
-        if c[6].button("Log out", key="logout", icon=":material/logout:", width="stretch"):
+        if c[5].button("Log out", key="logout", icon=":material/logout:", width="stretch"):
             st.session_state.clear()
             st.rerun()
     return live
-
-
-# ------------------------------------------------------------------ AI, kept small
-QUESTIONS = ["Who should I see first?", "Summarise the board"]
 
 
 def short_why(reasons: list) -> str:
@@ -442,72 +415,6 @@ def short_why(reasons: list) -> str:
         return ""
     more = len(reasons) - 1
     return reasons[0].split(" (")[0] + (f" (+{more} more)" if more > 0 else "")
-
-
-def ai_answer(question: str, patients: list, alerts: list) -> str:
-    """Answers from the live board only: the model's statuses, the alerts and their reasons. Nothing is made up,
-    and the clinician still decides."""
-    q = question.lower()
-    lanes = {key: [p for p in patients if lane_of(p, alerts) == key] for key, *_ in LANES}
-    why = {a["patient_id"]: short_why(a["reasons"]) for a in alerts if a["reasons"]}
-    ids = [p["id"] for p in patients if p["id"].lower() in q]
-    if ids:
-        p = next(x for x in patients if x["id"] == ids[0])
-        lane = dict((k, n) for k, n, *_ in LANES)[lane_of(p, alerts)]
-        r = p["last_reading"] or {}
-        nums = ", ".join(f"{VITALS[k][0]} {r[k]:g} {VITALS[k][1]}" for k in VITALS if r.get(k) is not None)
-        flags = "; ".join(p["data_quality"]["flags"])
-        return (f"<b>{p['id']}</b> is in <b>{lane}</b> (status {p['status']}, {p['risk_group']} risk). "
-                + (f"Latest: {nums}. " if nums and p["status"] != "No data" else "")
-                + (f"Why: {why[p['id']]}. " if p["id"] in why else "")
-                + (f"Data: {flags}." if flags else ""))
-    if "first" in q or "who" in q or "see" in q:
-        order = lanes["act"] + lanes["review"] + lanes["data"]
-        if not order:
-            return "Nobody needs you right now: every patient is stable."
-        return "In this order:<br>" + "<br>".join(
-            f"{i + 1}. <b>{p['id']}</b> · {dict((k, n) for k, n, *_ in LANES)[lane_of(p, alerts)]}"
-            + (f" · {why[p['id']]}" if p["id"] in why else "") for i, p in enumerate(order[:5]))
-    if "summ" in q or "board" in q or "how" in q:
-        parts = [f"{len(lanes[k])} {n.lower()}" for k, n, *_ in LANES]
-        hot = ", ".join(p["id"] for p in lanes["act"]) or "nobody"
-        return f"{len(patients)} patients: {', '.join(parts)}. Paged now: <b>{hot}</b>."
-    return "I can answer: who to see first, a summary of the board, or about one patient (type their ID, e.g. P001)."
-
-
-def ask_ai():
-    st.markdown('<span class="sv-ai"></span><b>Ask AI</b>', unsafe_allow_html=True)
-    quick = st.pills("Quick questions", QUESTIONS, key="ai_quick", label_visibility="collapsed")
-    typed = st.text_input("Your question", key="ai_q", placeholder="e.g. Why was P001 paged?")
-    question = typed or quick
-    if question:
-        board = api("GET", "/board").json()
-        st.markdown(f'<div class="sv-answer">{ai_answer(question, board["patients"], board["alerts"])}'
-                    '<small>From the live board and the model\'s scores. Decision support only: you decide.</small></div>',
-                    unsafe_allow_html=True)
-
-
-def ai_alert(alerts: list):
-    """Pops up on its own, bottom right, when a patient is paged and nobody has answered yet."""
-    gone = st.session_state.setdefault("ai_dismissed", set())
-    waiting = [a for a in alerts if a["kind"] == "clinical" and a["level"] == "page" and a["state"] == "open"
-               and a["id"] not in gone]
-    if not waiting:
-        return
-    a = max(waiting, key=lambda x: x["first_sensor_time"] or "")
-    why = short_why(a["reasons"]) or "the model scored the latest readings as Critical"
-    conf = f" · {a['confidence']:.0%} sure" if a["confidence"] is not None else ""
-    with st.container(key="aialert"):
-        st.markdown(f'<div class="sv-aihead"><span class="sv-ai"></span><b>AI alert</b><span>since {hhmm(a["first_sensor_time"])} UTC'
-                    f'{conf}</span></div><div class="sv-aitext"><b>{a["patient_id"]} needs you now.</b> '
-                    f'<span>{why}.</span></div>', unsafe_allow_html=True)
-        c = st.columns(2)
-        if c[0].button("View patient", key="aiview", width="stretch"):
-            st.session_state["patient"] = a["patient_id"]
-            st.rerun()
-        if c[1].button("Dismiss", key="aidismiss", width="stretch"):
-            gone.add(a["id"])
-            st.rerun()
 
 
 def alert_card(a: dict, key: str):
@@ -697,7 +604,6 @@ def home_page(meta: dict):
                 tile(p, alerts, key)
             if not lanes[key]:
                 st.markdown(f'<div class="sv-empty">{empty[key]}</div>', unsafe_allow_html=True)
-    ai_alert(data["alerts"])
 
 
 def patients_page(meta: dict):
@@ -734,7 +640,6 @@ def alerts_page(meta: dict):
                 alert_card(a, "all")
             if not items:
                 st.markdown('<div class="sv-empty">Nothing here.</div>', unsafe_allow_html=True)
-    ai_alert(alerts)
 
 
 def history_tab(pid: str):

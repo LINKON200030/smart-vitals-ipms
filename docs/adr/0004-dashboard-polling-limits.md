@@ -30,14 +30,14 @@ old, and a heart that beats at the patient's real, latest heart rate. Nothing an
 invented, every colour still comes with a word, and all motion stops when the operating system asks for reduced
 motion. A dark mode for night shifts remains a possible future option.
 
-## Update (1 December 2026): calmer look, dark mode, small AI
-After reviewing nine design options, the board now uses a black-and-white ("Grey") design with a sidebar (Triage
-board, Alerts, Audit for admins) and a top bar (search, Ask AI, Live, Light/Dark, log out). Colour is now used for one
-thing only, the patient's status (red act now, amber review, grey check data, green stable), and only on the edge of a
-tile, so the eye goes straight to the patients who need help. Dark mode is for night shifts. Each tile's last hour is
-shown on a small monitor grid, still drawn from real readings only.
+## Update (December 2026): calmer look, dark mode
+After reviewing several design options, the board now uses a black-and-white ("Grey") design with a sidebar (Triage
+board, Patients, Alerts, Audit for admins) and a top bar (search, Live, alerts bell, Light/Dark, log out). Colour is used
+for one thing only, the patient's status (red act now, amber review or check data, green stable), and only on the edge of
+a card, so the eye goes straight to the patients who need help. Each card is a short summary; the full description (all
+reasons, the vitals at the alert, confidence, trends and history) is on the patient page behind Open. Dark mode is for
+night shifts. The last hour on each card is drawn from real readings only.
 
-AI was cut back to two small features, because a large AI panel took space from the patients: **Ask AI** (who to see
-first, a board summary, or one patient explained) answers only from the live board, the model's statuses and the alert
-reasons; and an **AI alert** pops up at the bottom right on its own when a patient is paged and nobody has answered.
-Neither can change a status or silence an alert; the clinician decides.
+An earlier version added a chat-style "Ask AI" helper and a pop-up alert. Both were removed to keep the dashboard
+simple and predictable: the machine learning model's statuses, its SHAP reasons and the alert lanes already answer
+"who needs me and why", and a clinician should not have to wonder where an answer came from.
