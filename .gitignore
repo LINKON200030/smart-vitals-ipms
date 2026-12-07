@@ -9,3 +9,4 @@ data/private/
 data/vitals.csv
 *.log
 *.db
+smartvitals.db*

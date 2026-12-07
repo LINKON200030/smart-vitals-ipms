@@ -383,6 +383,23 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
 .st-key-afilter button[aria-checked="true"] {background: var(--ink) !important;}
 .st-key-afilter button[aria-checked="true"] * {color: var(--bg) !important;}
 
+/* ---- layout v4: one spacing rhythm, fixed sidebar ---- */
+[data-testid="stMarkdownContainer"] {margin-bottom: 0 !important;}
+[data-testid="stMarkdownContainer"] > p:last-child {margin-bottom: 0;}
+[data-testid="stMain"] [data-testid="stVerticalBlock"] {gap: 16px;}
+[class*="st-key-tile-"], [class*="st-key-pcard-"], [class*="st-key-plock-"], [class*="st-key-al-"] {gap: 12px !important;}
+.sv-lane {margin: 0 !important;}
+.sv-empty {margin: 0 !important;}
+.sv-asec {margin: 10px 0 0 !important;}
+.sv-asum {margin: 0 !important;}
+[data-testid="stColumn"]:has(.st-key-side) {flex: 0 0 236px !important; width: 236px !important; min-width: 236px !important;}
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-side) {flex-wrap: nowrap !important; gap: 24px !important;}
+[data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"] .st-key-side) > [data-testid="stColumn"]:not(:has(.st-key-side)) {
+  flex: 1 1 0 !important; width: auto !important; min-width: 0 !important;}
+.st-key-side {position: fixed !important; top: 16px !important; bottom: 16px; width: 236px !important; min-height: 0 !important;
+  overflow-y: auto; z-index: 60;}
+.st-key-side::-webkit-scrollbar {width: 0;}
+
 @media (prefers-reduced-motion: reduce) {.stApp, .stApp * {animation: none !important; transition: none !important;}}
 </style>"""
 # The data table is drawn on a canvas that only knows Streamlit's light theme, so in dark mode it is inverted.
