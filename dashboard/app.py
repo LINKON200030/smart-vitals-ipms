@@ -270,6 +270,7 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
 [class*="st-key-tile-"]:hover {box-shadow: 0 18px 40px -24px rgba(0,0,0,.35);}
 [class*="st-key-tile-"] [data-testid="stMarkdownContainer"] p {margin-bottom: 0;}
 [class*="st-key-tile-"] [data-testid="stHorizontalBlock"] {gap: 10px; margin-top: 2px;}
+[class*="st-key-tile-"] button {padding-left: 8px !important; padding-right: 8px !important; white-space: nowrap;}
 .sv-monitor {margin: 12px 0 10px; padding: 8px 10px;}
 .sv-trends {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 6px;}
 .sv-trend {background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px 12px; box-shadow: var(--shadow);}
@@ -808,7 +809,7 @@ def tile(p: dict, alerts: list, lane: str):
         if a:
             paged = a["kind"] == "clinical" and a["level"] == "page"
             if buttons[1].button("Acknowledge" if paged else "Mark as seen", key=f"ack-{a['id']}", width="stretch",
-                                 icon=":material/check:", type="primary" if paged else "secondary"):
+                                 type="primary" if paged else "secondary"):
                 api("POST", f"/alerts/{a['id']}/ack")
                 st.rerun()
 
