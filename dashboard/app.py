@@ -285,16 +285,45 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
 [class*="st-key-pview-"] button[aria-checked="true"], [class*="st-key-hours-"] button[aria-checked="true"] {background: var(--ink) !important; color: var(--bg) !important;}
 [class*="st-key-pview-"] button[aria-checked="true"] *, [class*="st-key-hours-"] button[aria-checked="true"] * {color: var(--bg) !important;}
 [class*="st-key-pview-"] button, [class*="st-key-hours-"] button {border: none !important; background: transparent !important; box-shadow: none !important;}
-[class*="st-key-pcard-"], [class*="st-key-plock-"] {background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 14px;
-  box-shadow: var(--shadow); gap: 12px; margin-bottom: 4px;}
-[class*="st-key-pcard-"] {border-top: 4px solid var(--green) !important;}
-[class*="st-key-pcard-act-"] {border-top-color: var(--red) !important;}
-[class*="st-key-pcard-review-"], [class*="st-key-pcard-data-"] {border-top-color: var(--amber) !important;}
-.sv-pc .sv-pcfoot {display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: .8rem; font-weight: 700; color: var(--ink);}
-.sv-pccond {margin-left: auto; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%%;}
-[class*="st-key-plock-"] {background: repeating-linear-gradient(135deg, var(--card), var(--card) 10px, var(--card2) 10px, var(--card2) 20px);}
-.sv-locked .sv-id, .sv-locked .sv-meta, .sv-locked .sv-pcfoot {color: var(--faint) !important;}
-.sv-lock {font-size: 1.3rem; filter: grayscale(1); opacity: .7;}
+[class*="st-key-pcard-"], [class*="st-key-plock-"] {position: relative; background: var(--card); border: 1px solid var(--line);
+  border-radius: 22px; padding: 22px 22px 20px !important; box-shadow: var(--shadow); gap: 18px !important; margin-bottom: 8px; overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;}
+[class*="st-key-pcard-"]::before {content: ""; position: absolute; left: 0; top: 0; right: 0; height: 4px; background: var(--green);}
+[class*="st-key-pcard-act-"]::before {background: var(--red);}
+[class*="st-key-pcard-review-"]::before, [class*="st-key-pcard-data-"]::before {background: var(--amber);}
+[class*="st-key-pcard-"]:hover {transform: translateY(-2px); box-shadow: 0 22px 44px -26px rgba(0,0,0,.35);}
+[class*="st-key-pcard-"] [data-testid="stMarkdownContainer"], [class*="st-key-plock-"] [data-testid="stMarkdownContainer"] {margin: 0 !important;}
+[class*="st-key-pcard-"] [data-testid="stMarkdownContainer"] > div, [class*="st-key-plock-"] [data-testid="stMarkdownContainer"] > div {margin: 0;}
+.sv-pc {display: flex; flex-direction: column;}
+.sv-pc-top {display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 32px;}
+.sv-pc-top .sv-id {font-size: 1.55rem; line-height: 1; font-weight: 700; letter-spacing: -.02em; color: var(--ink);}
+.sv-pc-pill {display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px; border-radius: 999px;
+  font-size: .74rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 12%%, transparent); white-space: nowrap;}
+.sv-pc-pill .sv-dot {width: 7px; height: 7px; background: var(--c);}
+.sv-pc .sv-meta {margin-top: 6px; height: 18px; font-size: .82rem; color: var(--muted);}
+.sv-pc-live {display: flex; align-items: center; gap: 14px; height: 46px; margin-top: 16px; padding: 0 14px; border-radius: 14px; background: var(--card2);}
+.sv-pc-live .sv-heart {flex: none;}
+.sv-pc-spark {flex: 1; min-width: 0; height: 34px; display: flex; align-items: center;}
+.sv-pc-spark .sv-line {width: 100%%;}
+.sv-pc-spark .sv-monitor {margin: 0 !important; padding: 0 !important; width: 100%%; border: none; background: none;}
+.sv-pc-hidden {background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px); height: 2px; border-radius: 2px;}
+.sv-pc-conds {display: flex; gap: 6px; margin-top: 14px; height: 24px; overflow: hidden;}
+.sv-chip2 {display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line);
+  font-size: .72rem; font-weight: 600; color: var(--muted); white-space: nowrap; text-transform: capitalize;}
+.sv-chip-none {border-style: dashed; text-transform: none;}
+[class*="st-key-pcard-"] button, [class*="st-key-plock-"] button {height: 42px; border-radius: 12px !important; font-weight: 600;
+  border: 1px solid var(--line) !important; background: var(--card) !important; color: var(--ink) !important; transition: all .15s ease;}
+[class*="st-key-pcard-"] button:hover {background: var(--ink) !important; color: var(--bg) !important; border-color: var(--ink) !important;}
+[class*="st-key-pcard-"] button:hover * {color: var(--bg) !important;}
+[class*="st-key-plock-"] {background: var(--card);}
+[class*="st-key-plock-"]::before {content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: repeating-linear-gradient(135deg, transparent 0 12px, var(--card2) 12px 24px);}
+[class*="st-key-plock-"] > * {position: relative;}
+.sv-locked .sv-id, .sv-locked .sv-meta {color: var(--faint) !important;}
+.sv-pill-lock {--c: var(--muted); background: var(--card2); color: var(--muted);}
+[class*="st-key-plock-"] button {color: var(--muted) !important; border-style: dashed !important;}
+[class*="st-key-plock-"] button:hover {border-color: var(--red) !important; color: var(--red) !important;}
+[class*="st-key-plock-"] button:hover * {color: var(--red) !important;}
 .sv-lockpop {text-align: center; padding: 6px 4px 10px;}
 .sv-lockicon {font-size: 2.6rem; margin-bottom: 6px;}
 .sv-lockpop h3 {font-family: 'Sora', var(--font); font-size: 1.25rem; margin: 0 0 6px; color: var(--ink);}
@@ -425,11 +454,11 @@ def line_svg(xy: list, colour: str, w: int, h: int, area: bool = True, dot: bool
     return out
 
 
-def monitor(strip: list, colour: str, height: int = 64, boxed: bool = True) -> str:
+def monitor(strip: list, colour: str, height: int = 64, boxed: bool = True, w: int = 320) -> str:
     """The patient's real heart rate over the last 60 minutes, drawn like a small bedside monitor. The line breaks
     where nothing arrived, it is a flat dashed line when nothing arrived at all, and the newest point pulses only if
     it is less than three minutes old. Nothing is invented."""
-    w, n = 320, max(len(strip), 1)
+    n = max(len(strip), 1)
     vals = [None if s is None else s.get("hr") for s in strip]
     seen = [v for v in vals if v is not None]
     if not seen:
@@ -784,22 +813,31 @@ def patients_page(meta: dict):
                 p = mine[pid]
                 lane = lane_of(p, alerts)
                 live = p["last_reading"] if p["last_reading"] and p["status"] != "No data" else None
+                hr = live.get("heart_rate") if live else None
+                conds = "".join(f'<span class="sv-chip2">{c}</span>' for c in p["conditions"][:2]) \
+                    or '<span class="sv-chip2 sv-chip-none">No listed conditions</span>'
                 with st.container(key=f"pcard-{lane}-{pid}"):
-                    st.markdown(f'<div class="sv-pc" style="--c:{colours[lane]}"><div class="sv-tilehead"><div>'
-                                f'<div class="sv-id">{pid}</div><div class="sv-meta">{p["age"]} y · {p["risk_group"]} risk</div></div>'
-                                f'{heart(live.get("heart_rate") if live else None, colours[lane])}</div>'
-                                f'<div class="sv-pcfoot"><span class="sv-dot" style="--c:{colours[lane]}"></span>{names[lane]}'
-                                f'<span class="sv-pccond">{", ".join(p["conditions"]) or "no listed conditions"}</span></div></div>',
-                                unsafe_allow_html=True)
-                    if st.button("Open", key=f"pc-open-{pid}", width="stretch", icon=":material/visibility:"):
+                    st.markdown(f'<div class="sv-pc" style="--c:{colours[lane]}">'
+                                f'<div class="sv-pc-top"><span class="sv-id">{pid}</span>'
+                                f'<span class="sv-pc-pill"><span class="sv-dot"></span>{names[lane]}</span></div>'
+                                f'<div class="sv-meta">{p["age"]} y · {p["risk_group"]} risk</div>'
+                                f'<div class="sv-pc-live">{heart(hr, colours[lane])}'
+                                f'<div class="sv-pc-spark">{monitor(p["strip"], colours[lane], 34, boxed=False, w=150)}</div></div>'
+                                f'<div class="sv-pc-conds">{conds}</div></div>', unsafe_allow_html=True)
+                    if st.button("Open record", key=f"pc-open-{pid}", width="stretch", icon=":material/arrow_forward:"):
                         st.session_state["patient"] = pid
                         st.rerun()
             else:
                 with st.container(key=f"plock-{pid}"):
-                    st.markdown(f'<div class="sv-pc sv-locked"><div class="sv-tilehead"><div><div class="sv-id">{pid}</div>'
-                                f'<div class="sv-meta">Assigned to another clinician</div></div><span class="sv-lock">🔒</span></div>'
-                                f'<div class="sv-pcfoot">Vitals hidden</div></div>', unsafe_allow_html=True)
-                    if st.button("Open", key=f"pc-lock-{pid}", width="stretch", icon=":material/lock:"):
+                    st.markdown(f'<div class="sv-pc sv-locked">'
+                                f'<div class="sv-pc-top"><span class="sv-id">{pid}</span>'
+                                f'<span class="sv-pc-pill sv-pill-lock">🔒 Locked</span></div>'
+                                f'<div class="sv-meta">Assigned to another clinician</div>'
+                                f'<div class="sv-pc-live"><span class="sv-heart sv-still"><b>––</b><i>bpm</i></span>'
+                                f'<div class="sv-pc-spark sv-pc-hidden"></div></div>'
+                                f'<div class="sv-pc-conds"><span class="sv-chip2 sv-chip-none">Vitals hidden</span></div></div>',
+                                unsafe_allow_html=True)
+                    if st.button("Request access", key=f"pc-lock-{pid}", width="stretch", icon=":material/lock:"):
                         try_open(pid)
 
 
