@@ -99,7 +99,7 @@ def test_c3_unknown_field_is_rejected_even_with_the_adapter(session, client):
 
 
 def test_c4_personal_range_turns_a_page_into_a_review_but_never_silences_a_breach(session, client):
-    patients = [demo_patient(i) for i in range(0, config.DEMO_PATIENTS, 2)]          # dr.patel's patients
+    patients = [demo_patient(i) for i in range((config.DEMO_PATIENTS + 1) // 2)]     # dr.patel's patients (first half)
     p = next(x for x in patients if x.spo2_scale == 1 and not x.diabetes)
     patel = login(client, "dr.patel", "patel-demo-1")
     body = {"crit_low": 84, "reason": "long-standing low saturation, agreed with respiratory team"}
@@ -175,6 +175,7 @@ def dashboard(client, monkeypatch):
         return client.request(method, url.replace("http://localhost:8000", ""), **kw)
 
     monkeypatch.setattr(requests, "request", call)
+    monkeypatch.setattr(requests.Session, "request", lambda self, method, url, **kw: call(method, url, **kw))
     monkeypatch.setattr(requests, "post", lambda url, **kw: call("POST", url, **kw))
     at = AppTest.from_file(str(ROOT / "dashboard" / "app.py"), default_timeout=30).run()
     at.text_input[0].set_value("dr.patel")
@@ -214,6 +215,7 @@ def test_d2_dashboard_says_so_when_the_api_is_unreachable(client, dashboard, mon
     def down(*a, **k):
         raise requests.ConnectionError("api down")
     monkeypatch.setattr(requests, "request", down)
+    monkeypatch.setattr(requests.Session, "request", down)
     dashboard.run()
     assert any("Cannot reach the Smart Vitals API" in e.value and "Nothing on this screen is live" in e.value
                for e in dashboard.error)

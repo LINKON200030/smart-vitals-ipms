@@ -211,6 +211,17 @@ def _strip(p: Patient, s: Session, at: datetime | None) -> list:
     return slots
 
 
+@app.get("/directory")
+def directory(user: Clinician = Depends(current_user), s: Session = Depends(db)):
+    """Every patient ID with one flag: is this patient yours? No health data, no names: just enough for the
+    Patients page to show other clinicians' patients as locked. Opening one still goes through own_patient()."""
+    _audit_once(s, user.username, "VIEW DIRECTORY")
+    mine = {p.id for p in s.scalars(_visible(user)).all()}
+    out = [{"id": pid, "mine": pid in mine} for pid in s.scalars(select(Patient.id).order_by(Patient.id)).all()]
+    s.commit()
+    return out
+
+
 @app.get("/board")
 def board(user: Clinician = Depends(current_user), s: Session = Depends(db)):
     """Everything the triage board needs in ONE request: patients, their last hour and the open alerts."""

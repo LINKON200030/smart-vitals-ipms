@@ -39,10 +39,12 @@ def seed(s: Session, n_patients: int | None = None) -> None:
         s.add(users[name])
     s.flush()
     doctors = [users["dr.patel"], users["dr.jones"]]
-    for i, p in enumerate(make_patients(n_patients or config.DEMO_PATIENTS, config.DEMO_SEED)):
+    n = n_patients or config.DEMO_PATIENTS
+    half = (n + 1) // 2          # dr.patel looks after the first half (P001-P006), dr.jones the rest (P007-P012)
+    for i, p in enumerate(make_patients(n, config.DEMO_SEED)):
         s.add(Patient(id=p.patient_id, age=p.age, hypertension=p.hypertension, diabetes=p.diabetes,
                       arrhythmia=p.arrhythmia, copd=p.copd, prior_admission=p.prior_admission,
-                      risk_group=p.risk_group, spo2_scale=p.spo2_scale, clinician_id=doctors[i % 2].id))
+                      risk_group=p.risk_group, spo2_scale=p.spo2_scale, clinician_id=doctors[0 if i < half else 1].id))
         for vital, lim in pipeline.default_limits(p.spo2_scale).items():
             s.add(Threshold(patient_id=p.patient_id, vital=vital, **lim))
     try:

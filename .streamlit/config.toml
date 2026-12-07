@@ -9,3 +9,11 @@ textColor = "#18181B"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# No file watching: in Docker on Windows (WSL) polling the files for changes made every click slow.
+fileWatcherType = "none"
+runOnSave = false
+
+[runner]
+fastReruns = true

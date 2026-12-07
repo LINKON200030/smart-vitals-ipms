@@ -19,7 +19,6 @@ import re
 from datetime import timedelta
 
 import pandas as pd
-import plotly.graph_objects as go
 import requests
 import streamlit as st
 
@@ -260,6 +259,50 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
 [class*="st-key-tile-stable-"] [class*="st-key-open-"] {position: absolute; inset: 0; z-index: 3; margin: 0;}
 [class*="st-key-tile-stable-"] [class*="st-key-open-"] button {width: 100%%; height: 100%%; opacity: 0; cursor: pointer;}
 
+.st-key-panel-head {background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 22px !important;
+  box-shadow: var(--shadow); overflow: visible !important; height: auto !important;}
+.st-key-panel-head .sv-tilehead {align-items: center;}
+[data-testid="stMetricValue"] > div {white-space: normal !important; overflow-wrap: anywhere;}
+/* ---- v3: spacing, live charts, patient cards, locked records ---- */
+[data-testid="stColumn"] > div > [data-testid="stVerticalBlock"] {gap: 14px;}
+.sv-lane {margin-bottom: 0;}
+[class*="st-key-tile-"] {gap: 10px; transition: box-shadow .2s ease, transform .2s ease;}
+[class*="st-key-tile-"]:hover {box-shadow: 0 18px 40px -24px rgba(0,0,0,.35);}
+[class*="st-key-tile-"] [data-testid="stMarkdownContainer"] p {margin-bottom: 0;}
+[class*="st-key-tile-"] [data-testid="stHorizontalBlock"] {gap: 10px; margin-top: 2px;}
+.sv-monitor {margin: 12px 0 10px; padding: 8px 10px;}
+.sv-trends {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 6px;}
+.sv-trend {background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 20px 12px; box-shadow: var(--shadow);}
+.sv-trend-head {display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;}
+.sv-trend-head span {display: block; font-family: 'Sora', var(--font); font-weight: 700; font-size: 1rem; color: var(--ink);}
+.sv-trend-head small {display: block; color: var(--muted); font-size: .74rem; margin-top: 2px;}
+.sv-trend-head b {font-family: 'Sora', var(--font); font-size: 1.9rem; font-weight: 700; color: var(--ink); line-height: 1;}
+.sv-trend-head i {font-style: normal; font-size: .8rem; color: var(--muted); font-weight: 600;}
+.sv-trend svg text, .sv-axis text {font-family: var(--font); font-size: 11px; fill: var(--muted);}
+[class*="st-key-pview-"] button, [class*="st-key-hours-"] button {border-radius: 999px !important;}
+[class*="st-key-pview-"] [data-testid="stButtonGroup"], [class*="st-key-hours-"] [data-testid="stButtonGroup"] {background: var(--card);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: fit-content;}
+[class*="st-key-pview-"] button[aria-checked="true"], [class*="st-key-hours-"] button[aria-checked="true"] {background: var(--ink) !important; color: var(--bg) !important;}
+[class*="st-key-pview-"] button[aria-checked="true"] *, [class*="st-key-hours-"] button[aria-checked="true"] * {color: var(--bg) !important;}
+[class*="st-key-pview-"] button, [class*="st-key-hours-"] button {border: none !important; background: transparent !important; box-shadow: none !important;}
+[class*="st-key-pcard-"], [class*="st-key-plock-"] {background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 14px;
+  box-shadow: var(--shadow); gap: 12px; margin-bottom: 4px;}
+[class*="st-key-pcard-"] {border-top: 4px solid var(--green) !important;}
+[class*="st-key-pcard-act-"] {border-top-color: var(--red) !important;}
+[class*="st-key-pcard-review-"], [class*="st-key-pcard-data-"] {border-top-color: var(--amber) !important;}
+.sv-pc .sv-pcfoot {display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: .8rem; font-weight: 700; color: var(--ink);}
+.sv-pccond {margin-left: auto; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%%;}
+[class*="st-key-plock-"] {background: repeating-linear-gradient(135deg, var(--card), var(--card) 10px, var(--card2) 10px, var(--card2) 20px);}
+.sv-locked .sv-id, .sv-locked .sv-meta, .sv-locked .sv-pcfoot {color: var(--faint) !important;}
+.sv-lock {font-size: 1.3rem; filter: grayscale(1); opacity: .7;}
+.sv-lockpop {text-align: center; padding: 6px 4px 10px;}
+.sv-lockicon {font-size: 2.6rem; margin-bottom: 6px;}
+.sv-lockpop h3 {font-family: 'Sora', var(--font); font-size: 1.25rem; margin: 0 0 6px; color: var(--ink);}
+.sv-lockpop p {color: var(--muted); font-size: .9rem;}
+.sv-code {margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--redsoft); border: 1px solid color-mix(in srgb, var(--red) 30%%, transparent);
+  color: var(--ink); font-size: .82rem; line-height: 1.5;}
+[data-testid="stDialog"] [role="dialog"] {background: var(--card) !important; border-radius: 22px !important;}
+
 @media (prefers-reduced-motion: reduce) {.stApp, .stApp * {animation: none !important; transition: none !important;}}
 </style>"""
 # The data table is drawn on a canvas that only knows Streamlit's light theme, so in dark mode it is inverted.
@@ -267,10 +310,31 @@ st.markdown(CSS % dict(T, dfdark='[data-testid="stDataFrame"] {filter: invert(.9
             unsafe_allow_html=True)
 
 
+@st.cache_resource
+def _http() -> requests.Session:
+    """One keep-alive connection pool for every API call, so no request pays for a new TCP connection."""
+    return requests.Session()
+
+
+class _Resp:
+    """A stored API answer: the status code and the JSON body."""
+    def __init__(self, status_code: int, body):
+        self.status_code, self._body = status_code, body
+
+    def json(self):
+        return self._body
+
+
+_MEMO: dict = {}       # GET answers for the current screen only, so the same data is never fetched twice per render
+
+
 def api(method: str, path: str, **kw):
+    key = (method, path, repr(sorted((kw.get("params") or {}).items())))
+    if method == "GET" and key in _MEMO:
+        return _MEMO[key]
     headers = {"Authorization": f"Bearer {st.session_state.get('token', '')}"}
     try:
-        r = requests.request(method, API + path, headers=headers, timeout=10, **kw)
+        r = _http().request(method, API + path, headers=headers, timeout=10, **kw)
     except requests.RequestException:
         # Tell the truth: never show old numbers as if they were live.
         st.error("⚠️ Cannot reach the Smart Vitals API. Nothing on this screen is live. "
@@ -279,7 +343,16 @@ def api(method: str, path: str, **kw):
     if r.status_code == 401 and "token" in st.session_state:
         st.session_state.clear()
         st.rerun()
-    return r
+    try:
+        body = r.json()
+    except ValueError:
+        body = None
+    out = _Resp(r.status_code, body)
+    if method == "GET":
+        _MEMO[key] = out
+    else:
+        _MEMO.clear()      # a change was made: read everything fresh
+    return out
 
 
 def pill(status: str) -> str:
@@ -296,33 +369,144 @@ def heart(hr, colour: str | None = None) -> str:
             f'{svg}<b>{hr:g}</b><i>bpm</i></span>')
 
 
-def monitor(strip: list, colour: str, height: int = 54, boxed: bool = True) -> str:
+def smooth(points: list) -> str:
+    """A soft curve through the points (Catmull-Rom turned into cubic Beziers): it passes through every real
+    reading, it only rounds the corners between them."""
+    if len(points) == 1:
+        x, y = points[0]
+        return f"M{x:.1f} {y:.1f}"
+    d = [f"M{points[0][0]:.1f} {points[0][1]:.1f}"]
+    for i in range(len(points) - 1):
+        p0 = points[i - 1] if i else points[i]
+        p1, p2 = points[i], points[i + 1]
+        p3 = points[i + 2] if i + 2 < len(points) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d.append(f"C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}")
+    return " ".join(d)
+
+
+def runs(xy: list) -> list:
+    """Split (x, y-or-None) pairs into unbroken runs: a gap in the data is a gap in the line, never joined."""
+    out, cur = [], []
+    for x, y in xy:
+        if y is None:
+            if cur:
+                out.append(cur)
+            cur = []
+        else:
+            cur.append((x, y))
+    if cur:
+        out.append(cur)
+    return out
+
+
+_GID = [0]
+
+
+def line_svg(xy: list, colour: str, w: int, h: int, area: bool = True, dot: bool = True, stroke: float = 2.2) -> str:
+    """Smooth line with a soft gradient underneath and a pulsing dot on the newest point."""
+    _GID[0] += 1
+    gid = f"g{_GID[0]}"
+    out = (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{colour}" '
+           f'stop-opacity=".22"/><stop offset="1" stop-color="{colour}" stop-opacity="0"/></linearGradient></defs>')
+    last = None
+    for run in runs(xy):
+        path = smooth(run)
+        if area and len(run) > 1:
+            out += f'<path d="{path} L{run[-1][0]:.1f} {h} L{run[0][0]:.1f} {h} Z" fill="url(#{gid})" stroke="none"/>'
+        out += (f'<path d="{path}" fill="none" stroke="{colour}" stroke-width="{stroke}" stroke-linecap="round" '
+                f'stroke-linejoin="round"/>')
+        last = run[-1]
+    if dot and last:
+        x, y = last
+        out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{colour}"/><circle class="sv-ping" cx="{x:.1f}" '
+                f'cy="{y:.1f}" r="3.4" fill="none" stroke="{colour}" stroke-width="1.4"/>')
+    return out
+
+
+def monitor(strip: list, colour: str, height: int = 64, boxed: bool = True) -> str:
     """The patient's real heart rate over the last 60 minutes, drawn like a small bedside monitor. The line breaks
     where nothing arrived, it is a flat dashed line when nothing arrived at all, and the newest point pulses only if
     it is less than three minutes old. Nothing is invented."""
     w, n = 320, max(len(strip), 1)
-    step = w / n
     vals = [None if s is None else s.get("hr") for s in strip]
     seen = [v for v in vals if v is not None]
     if not seen:
-        svg = (f'<path d="M0 {height / 2} H{w}" stroke="{colour}" stroke-width="2" stroke-dasharray="5 7" fill="none"/>')
+        svg = f'<path d="M0 {height / 2} H{w}" stroke="{colour}" stroke-width="2" stroke-dasharray="5 7" fill="none"/>'
     else:
-        lo, hi = min(seen) - 5, max(seen) + 5
-        d, pen, last = [], False, None
-        for i, v in enumerate(vals):
-            if v is None:
-                pen = False
-                continue
-            x, y = i * step + step / 2, height - 4 - (v - lo) / (hi - lo) * (height - 8)
-            d.append(f"{'L' if pen else 'M'}{x:.1f} {y:.1f}")
-            pen, last = True, (x, y, i)
-        svg = f'<path d="{" ".join(d)}" fill="none" stroke="{colour}" stroke-width="2" stroke-linejoin="round"/>'
-        if last and last[2] >= n - 3:
-            svg += (f'<circle cx="{last[0]:.1f}" cy="{last[1]:.1f}" r="2.6" fill="{colour}"/><circle class="sv-ping" '
-                    f'cx="{last[0]:.1f}" cy="{last[1]:.1f}" r="2.6" fill="none" stroke="{colour}" stroke-width="1.2"/>')
-    pic = (f'<svg viewBox="0 0 {w} {height}" preserveAspectRatio="none" style="height:{height}px" role="img" '
+        lo, hi = min(seen) - 4, max(seen) + 4
+        xy = [(6 + i * (w - 12) / max(n - 1, 1), None if v is None else height - 6 - (v - lo) / (hi - lo) * (height - 12))
+              for i, v in enumerate(vals)]
+        fresh = vals[-3:] != [None, None, None]
+        svg = line_svg(xy, colour, w, height, area=boxed, dot=fresh)
+    pic = (f'<svg viewBox="0 0 {w} {height}" style="width:100%;height:auto;display:block" role="img" '
            f'aria-label="Heart rate over the last hour">{svg}</svg>')
     return f'<div class="sv-monitor">{pic}</div>' if boxed else f'<div class="sv-line">{pic}</div>'
+
+
+def trend_card(df: pd.DataFrame, vital: str, limits: dict, alerts: list, start, end) -> str:
+    """One vital as a clean live chart: the latest value large, a smooth line of the real readings with a soft
+    fill, this patient's Critical (red) and Warning (amber) limits as dashed lines, alerts marked, gaps left open."""
+    name, unit = VITALS[vital]
+    d = df[["sensor_time", vital]].dropna()
+    w, h, pad_l, pad_b, pad_t = 640, 230, 46, 26, 14
+    if d.empty:
+        return (f'<div class="sv-trend"><div class="sv-trend-head"><span>{name}</span><b>––</b></div>'
+                f'<div class="sv-empty">No {name} readings in this window.</div></div>')
+    span = (end - start).total_seconds()
+    # at most ~300 points: one per time bucket (the mean), empty buckets stay empty so gaps stay visible
+    buckets = 300
+    d = d.assign(b=((d["sensor_time"] - start).dt.total_seconds() / span * buckets).clip(0, buckets - 1).astype(int))
+    g = d.groupby("b")[vital].mean()
+    gap = max(2, int(buckets * 600 / span))           # 10 minutes with nothing = a gap
+    vals = list(g.values)
+    lim = limits.get(vital, {})
+    lines = [(lim.get("crit_low"), RED), (lim.get("crit_high"), RED), (lim.get("warn_low"), AMBER), (lim.get("warn_high"), AMBER)]
+    lo, hi = min(vals), max(vals)
+    for v, _ in lines:                                 # show a limit when it is near the data
+        if v is not None and lo - (hi - lo + 4) * 0.6 <= v <= hi + (hi - lo + 4) * 0.6:
+            lo, hi = min(lo, v), max(hi, v)
+    padv = (hi - lo) * 0.12 or 2
+    lo, hi = lo - padv, hi + padv
+    X = lambda b: pad_l + b / (buckets - 1) * (w - pad_l - 8)          # noqa: E731
+    Y = lambda v: pad_t + (hi - v) / (hi - lo) * (h - pad_t - pad_b)   # noqa: E731
+    xy, prev = [], None
+    for b, v in g.items():
+        if prev is not None and b - prev > gap:
+            xy.append((X(prev), None))
+        xy.append((X(b), Y(v)))
+        prev = b
+    grid = "".join(f'<line x1="{pad_l}" x2="{w - 8}" y1="{Y(lo + (hi - lo) * k / 3):.1f}" y2="{Y(lo + (hi - lo) * k / 3):.1f}" '
+                   f'stroke="{GRID}" stroke-width="1"/>' for k in range(4))
+    ylab = "".join(f'<text x="{pad_l - 8}" y="{Y(lo + (hi - lo) * k / 3) + 4:.1f}" text-anchor="end">{lo + (hi - lo) * k / 3:.0f}</text>'
+                   for k in range(4))
+    fmt = "%H:%M" if span <= 86400 else "%a %H:%M"
+    xlab = "".join(f'<text x="{pad_l + k * (w - pad_l - 8) / 3:.1f}" y="{h - 6}" text-anchor="{a}">'
+                   f'{(start + (end - start) * k / 3).strftime(fmt)}</text>'
+                   for k, a in ((0, "start"), (1, "middle"), (2, "middle"), (3, "end")))
+    lim_svg = "".join(f'<line x1="{pad_l}" x2="{w - 8}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{c}" stroke-width="1.3" '
+                      f'stroke-dasharray="5 5"/><text x="{w - 10}" y="{Y(v) - 5:.1f}" text-anchor="end" fill="{c}">{v:g}</text>'
+                      for v, c in lines if v is not None and lo <= v <= hi)
+    marks = ""
+    for a in alerts:
+        if a["kind"] != "clinical" or not a["first_sensor_time"]:
+            continue
+        t = pd.to_datetime(a["first_sensor_time"])
+        if not (start <= t <= end):
+            continue
+        x = X((t - start).total_seconds() / span * (buckets - 1))
+        c = RED if a["level"] == "page" else AMBER
+        marks += f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{pad_t}" y2="{h - pad_b}" stroke="{c}" stroke-width="1" opacity=".5"/>' \
+                 f'<path d="M{x - 6:.1f} {pad_t - 2} L{x + 6:.1f} {pad_t - 2} L{x:.1f} {pad_t + 8}" fill="{c}"/>'
+    latest = d[vital].iloc[-1]
+    colour = INK
+    svg = (f'<svg viewBox="0 0 {w} {h}" style="width:100%;height:auto;display:block" role="img" '
+           f'aria-label="{name} over time">{grid}{lim_svg}{marks}{line_svg(xy, colour, w, h - pad_b)}'
+           f'<g class="sv-axis">{ylab}{xlab}</g></svg>')
+    stats = f'min {d[vital].min():g} · avg {d[vital].mean():.1f} · max {d[vital].max():g}'
+    return (f'<div class="sv-trend"><div class="sv-trend-head"><div><span>{name}</span><small>{stats}</small></div>'
+            f'<b>{latest:g}<i> {unit}</i></b></div>{svg}</div>')
 
 
 def hhmm(iso: str | None) -> str:
@@ -450,51 +634,6 @@ def alert_card(a: dict, key: str):
             c[1].caption(f"✓ {a['acknowledged_by']} at {hhmm(a['acknowledged_at'])} UTC")
 
 
-def chart(df: pd.DataFrame, vital: str, limits: dict, personal: list, alerts: list, x_range: list) -> go.Figure:
-    name, unit = VITALS[vital]
-    colour = INK
-    times, values = with_gaps(list(df["sensor_time"]), [None if pd.isna(v) else v for v in df[vital]])
-    fig = go.Figure()
-    lim = limits.get(vital, {})
-    lo, hi = lim.get("crit_low"), lim.get("crit_high")
-    if vital in personal and (lo is not None or hi is not None):      # the patient's own range, as a band
-        seen = [v for v in values if v is not None]
-        fig.add_hrect(y0=lo if lo is not None else min(seen + [hi]) - 5, y1=hi if hi is not None else max(seen + [lo]) + 5,
-                      fillcolor=colour, opacity=0.10, line_width=0, annotation_text="this patient's own range",
-                      annotation_position="top left", annotation_font_size=10, annotation_font_color=colour)
-    for bound, line_colour, label, where in ((lo, RED, "Critical below", "bottom right"), (hi, RED, "Critical above", "top right"),
-                                             (lim.get("warn_low"), AMBER, "Warning below", "bottom right"),
-                                             (lim.get("warn_high"), AMBER, "Warning above", "top right")):
-        if bound is not None:
-            fig.add_hline(y=bound, line=dict(color=line_colour, dash="dot", width=1), annotation_text=f"{label} {bound:g}",
-                          annotation_position=where, annotation_font_size=10, annotation_font_color=line_colour)
-    # A soft glow under the real line: the same readings, drawn wider and faint. Gaps are never joined.
-    fig.add_trace(go.Scatter(x=times, y=values, mode="lines", line=dict(color=colour, width=9), opacity=0.14,
-                             connectgaps=False, hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=times, y=values, mode="lines", line=dict(color=colour, width=2.2), connectgaps=False,
-                             hovertemplate="%{x|%H:%M} · %{y:g} " + unit + "<extra></extra>"))
-    crit = df[(df["status"] == "Critical") & df[vital].notna()]
-    fig.add_trace(go.Scatter(x=crit["sensor_time"], y=crit[vital], mode="markers", hoverinfo="skip",
-                             marker=dict(color=RED, size=5, line=dict(color=T["card"], width=1))))
-    for a in alerts:                                                   # mark alerts on the line: ▼ page, ○ review
-        if a["kind"] != "clinical":
-            continue
-        t = pd.to_datetime(a["first_sensor_time"])
-        near = df[df[vital].notna()]
-        if near.empty:
-            continue
-        y = near.iloc[(near["sensor_time"] - t).abs().argsort().iloc[0]][vital]
-        page = a["level"] == "page"
-        fig.add_trace(go.Scatter(x=[t], y=[y], mode="markers", hoverinfo="skip",
-                                 marker=dict(symbol="triangle-down" if page else "circle-open", size=15,
-                                             color=RED if page else AMBER, line=dict(width=2))))
-    fig.update_layout(height=235, margin=dict(l=8, r=8, t=36, b=8), showlegend=False, paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=dict(color=INK, family="Plus Jakarta Sans, Inter, sans-serif"),
-                      title=dict(text=f"<span style='color:{colour}'>●</span> <b>{name}</b> ({unit})", font_size=14))
-    fig.update_xaxes(range=x_range, gridcolor=GRID, zeroline=False)   # the same time axis on every chart
-    fig.update_yaxes(gridcolor=GRID, zeroline=False)
-    return fig
-
 def quality_chips(p: dict) -> str:
     chips = "".join(f'<span class="sv-chip sv-warn">⚠ {f}</span>' for f in p["data_quality"]["flags"])
     if p["personal_limits"]:
@@ -606,24 +745,62 @@ def home_page(meta: dict):
                 st.markdown(f'<div class="sv-empty">{empty[key]}</div>', unsafe_allow_html=True)
 
 
+@st.dialog("Access refused")
+def locked_dialog(pid: str, code: int, detail: str):
+    st.markdown(f'<div class="sv-lockpop"><div class="sv-lockicon">🔒</div><h3>{pid} is not assigned to you</h3>'
+                f'<p>Only the patient\'s own clinician (or an admin) can open this record.</p>'
+                f'<div class="sv-code">Server answered <b>{code}</b> · “{detail}”<br>This attempt was recorded in the audit log.</div>'
+                '</div>', unsafe_allow_html=True)
+    if st.button("OK", type="primary", width="stretch", key="lock-ok"):
+        st.rerun()
+
+
+def try_open(pid: str):
+    """Ask the API, never just the screen: the server decides who may open a record."""
+    r = api("GET", f"/patients/{pid}")
+    if r.status_code == 200:
+        st.session_state["patient"] = pid
+        st.rerun()
+    detail = (r.json() or {}).get("detail", "Forbidden") if isinstance(r.json(), dict) else "Forbidden"
+    locked_dialog(pid, r.status_code, detail)
+
+
 def patients_page(meta: dict):
-    """Every patient in one list, to find someone quickly."""
+    """Every patient as a card. Yours open; other clinicians' patients are shown locked (security, R5)."""
     data = api("GET", "/board").json()
     patients, alerts = data["patients"], data["alerts"]
-    st.markdown(hero("Patients", f"{len(patients)} patients · data up to {hhmm(meta['feed_time'])} UTC"),
+    directory = api("GET", "/directory").json() or []
+    mine = {p["id"]: p for p in patients}
+    others = [d["id"] for d in directory if not d["mine"]]
+    st.markdown(hero("Patients", f"{len(mine)} assigned to you · {len(others)} assigned to other clinicians (locked)"),
                 unsafe_allow_html=True)
     names = dict((k, n) for k, n, *_ in LANES)
-    rows = [{"Patient": p["id"], "Lane": names[lane_of(p, alerts)], "Status": p["status"], "Risk": p["risk_group"],
-             "Age": p["age"], "Conditions": ", ".join(p["conditions"]) or "–",
-             "Last reading": hhmm((p["last_reading"] or {}).get("sensor_time")), "Open alerts": p["open_alerts"]}
-            for p in patients]
-    with st.container(key="panel-patients"):
-        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
-        c = st.columns([2, 1, 4], vertical_alignment="bottom")
-        pick = c[0].selectbox("Open a patient", [p["id"] for p in patients])
-        if c[1].button("Open", key="open-list", width="stretch") and pick:
-            st.session_state["patient"] = pick
-            st.rerun()
+    colours = dict((k, c) for k, _, c, _ in LANES)
+    cols = st.columns(4, gap="medium")
+    items = [("mine", pid) for pid in sorted(mine)] + [("locked", pid) for pid in others]
+    for i, (kind, pid) in enumerate(items):
+        with cols[i % 4]:
+            if kind == "mine":
+                p = mine[pid]
+                lane = lane_of(p, alerts)
+                live = p["last_reading"] if p["last_reading"] and p["status"] != "No data" else None
+                with st.container(key=f"pcard-{lane}-{pid}"):
+                    st.markdown(f'<div class="sv-pc" style="--c:{colours[lane]}"><div class="sv-tilehead"><div>'
+                                f'<div class="sv-id">{pid}</div><div class="sv-meta">{p["age"]} y · {p["risk_group"]} risk</div></div>'
+                                f'{heart(live.get("heart_rate") if live else None, colours[lane])}</div>'
+                                f'<div class="sv-pcfoot"><span class="sv-dot" style="--c:{colours[lane]}"></span>{names[lane]}'
+                                f'<span class="sv-pccond">{", ".join(p["conditions"]) or "no listed conditions"}</span></div></div>',
+                                unsafe_allow_html=True)
+                    if st.button("Open", key=f"pc-open-{pid}", width="stretch", icon=":material/visibility:"):
+                        st.session_state["patient"] = pid
+                        st.rerun()
+            else:
+                with st.container(key=f"plock-{pid}"):
+                    st.markdown(f'<div class="sv-pc sv-locked"><div class="sv-tilehead"><div><div class="sv-id">{pid}</div>'
+                                f'<div class="sv-meta">Assigned to another clinician</div></div><span class="sv-lock">🔒</span></div>'
+                                f'<div class="sv-pcfoot">Vitals hidden</div></div>', unsafe_allow_html=True)
+                    if st.button("Open", key=f"pc-lock-{pid}", width="stretch", icon=":material/lock:"):
+                        try_open(pid)
 
 
 def alerts_page(meta: dict):
@@ -714,50 +891,55 @@ def patient_page(pid: str, meta: dict):
     if p["status"] == "No data":
         st.error(f"No readings from this patient for {dq['minutes_since_last'] or '?'} minutes. Their last status is "
                  "not shown because it is out of date. Check the phone and sensor, or call the patient.")
-    now = [a for a in api("GET", "/board").json()["alerts"] if a["patient_id"] == pid]
-    for a in now:                                        # the full description lives here, not on the board
+    alerts = api("GET", f"/patients/{pid}/alerts").json()
+    for a in [a for a in alerts if a["state"] == "open"]:      # the full description lives here, not on the board
         alert_card(a, "top")
     c = st.columns(5)
     c[0].metric("Risk group", p["risk_group"])
     c[1].metric("Age", p["age"])
-    c[2].markdown(f'<div class="sv-glass sv-metricish"><small>Conditions</small><b>{", ".join(p["conditions"]) or "none"}</b></div>',
-                  unsafe_allow_html=True)
+    c[2].metric("Conditions", ", ".join(p["conditions"]) or "none")
     c[3].metric("Last reading", "–" if dq["minutes_since_last"] is None else f"{dq['minutes_since_last']} min ago")
     c[4].metric("Readings, last hour", f"{dq['readings_last_hour']} / 60")
 
-    alerts = api("GET", f"/patients/{pid}/alerts").json()
     limits = api("GET", f"/patients/{pid}/thresholds").json()
     clinical = [a for a in alerts if a["kind"] == "clinical"]
-    tab_trend, tab_history, tab_alerts, tab_limits, tab_data = st.tabs(
-        ["Trends", "Medical history", f"Alerts ({len(clinical)})", "Limits for this patient", "Data quality"])
-    with tab_history:
+    # Only the chosen section is drawn (tabs would draw all five on every refresh, which made the page slow).
+    views = ["Trends", "Medical history", f"Alerts ({len(clinical)})", "Limits", "Data quality"]
+    view = st.segmented_control("Section", views, default="Trends", key=f"pview-{pid}", label_visibility="collapsed") \
+        or "Trends"
+    tab_trend = view == "Trends"
+    tab_history = view == "Medical history"
+    tab_alerts = view.startswith("Alerts")
+    tab_limits = view == "Limits"
+    tab_data = view == "Data quality"
+    if tab_history:
         history_tab(pid)
 
-    with tab_trend:
-        hours = st.radio("Show the last", [1, 6, 24, 168], index=0, horizontal=True,
-                         format_func=lambda h: {1: "1 hour", 6: "6 hours", 24: "24 hours", 168: "7 days"}[h])
+    if tab_trend:
+        hours = st.segmented_control("Show the last", [1, 6, 24, 168], default=1, key=f"hours-{pid}", label_visibility="collapsed",
+                                     format_func=lambda h: {1: "1 hour", 6: "6 hours", 24: "24 hours", 168: "7 days"}[h]) or 1
         rows = api("GET", f"/patients/{pid}/readings", params={"hours": hours}).json()
         if not rows:
             st.info("No readings stored for this patient.")
         else:
             df = pd.DataFrame(rows)
             df["sensor_time"] = pd.to_datetime(df["sensor_time"])
-            end = pd.to_datetime(meta["feed_time"])
-            x_range = [end - timedelta(hours=hours), end + timedelta(minutes=1)]
-            cols = st.columns(2)
+            end = pd.to_datetime(meta["feed_time"]) + timedelta(minutes=1)
+            start = end - timedelta(hours=hours)
+            df = df[df["sensor_time"] >= start]
+            if not df.empty and df["sensor_time"].min() - start > timedelta(minutes=10):
+                start = df["sensor_time"].min() - timedelta(minutes=1)   # no long empty run on the left of each chart
             shown = [v for v in VITALS if v != "glucose" or df["glucose"].notna().any()]
-            for i, v in enumerate(shown):
-                with cols[i % 2], st.container(key=f"panel-chart-{v}"):
-                    st.plotly_chart(chart(df, v, limits, p["personal_limits"], alerts, x_range), width="stretch",
-                                    key=f"c-{v}", config={"displayModeBar": False})
-            st.caption("▼ page · ○ review · red dots = Critical readings · dotted lines = this patient's limits · "
+            cards = "".join(trend_card(df, v, limits, alerts, start, end) for v in shown)
+            st.markdown(f'<div class="sv-trends">{cards}</div>', unsafe_allow_html=True)
+            st.caption("Dashed red = this patient's Critical limits · dashed amber = Warning · ▼ red = page, amber = review · "
                        "a break in the line = no data (gaps are never joined up)")
-    with tab_alerts:
+    if tab_alerts:
         for a in clinical:
             alert_card(a, "p")
         if not clinical:
             st.info("No clinical alerts for this patient.")
-    with tab_limits:
+    if tab_limits:
         st.caption("Limits apply to this patient only (R10). A Critical limit pages you when the 5-reading average crosses it, "
                    "even if the model disagrees. A range you set can turn a model alert into a review, but can never "
                    "silence a broken limit. Every change needs a reason and is logged.")
@@ -799,7 +981,7 @@ def patient_page(pid: str, meta: dict):
             st.dataframe(pd.DataFrame(changes), hide_index=True, width="stretch")
         else:
             st.caption("No changes yet: this patient is on the default limits.")
-    with tab_data:
+    if tab_data:
         st.caption("How far can this patient's status be trusted? Counted over the last hour of readings.")
         d = st.columns(5)
         d[0].metric("Readings received", f"{dq['readings_last_hour']} / 60")
@@ -828,6 +1010,7 @@ def audit_page():
 if "token" not in st.session_state:
     login_page()
 else:
+    st.session_state["_full_run"] = True
     info = api("GET", "/meta").json()
     board = api("GET", "/board").json()
     side, main = st.columns([1, 5.2], gap="medium")
@@ -838,6 +1021,8 @@ else:
 
         @st.fragment(run_every=info["refresh_seconds"] if refresh else None)
         def body():
+            if not st.session_state.pop("_full_run", False):
+                _MEMO.clear()                  # an auto-refresh reads fresh data; within one render nothing is fetched twice
             meta = api("GET", "/meta").json()
             idle = meta.get("seconds_since_any_reading")
             if idle is None:
