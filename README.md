@@ -79,7 +79,7 @@ In the Docker demo, patient P001 starts to deteriorate at simulated minute 5, P0
 ## Assumptions and limitations
 [`docs/assumptions.md`](docs/assumptions.md). The main limits:
 - Trained on simulated patients only; labels come from a NEWS2-inspired rule on the simulator's true values. It would need validation on approved real data before any real use.
-- `docker compose` and the TLS/password setup were written but **not yet run on a machine with Docker** (test M4). Everything else was run: the tests, and the full MQTT pipeline against a local test broker without TLS.
+- The full six-container Docker stack with TLS has been run end to end on a laptop (test M4), as well as the tests and the full MQTT pipeline.
 - Silence is measured on the feed's own clock, so if every phone stops at once only the "no reading from any phone" banner shows it.
 - A personal range has no review date or second sign-off; a wrongly set range could downgrade a real page to a review.
 - No patient view; the dashboard is served over HTTP inside the demo (a real deployment needs HTTPS in front); login has no rate limit; the phone's buffer key is stored beside the buffer.
