@@ -13,7 +13,7 @@ import jwt
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Integer, func, select
 from sqlalchemy.orm import Session
 
 from smartvitals import config, model, pipeline, rules, seed
@@ -238,6 +238,56 @@ def board(user: Clinician = Depends(current_user), s: Session = Depends(db)):
         q = q.where(Alert.escalated_at.is_not(None))
     out = {"feed_time": at.isoformat() if at else None, "patients": _ranked(rows),
            "alerts": [_alert(a) for a in s.scalars(q).all()]}
+    s.commit()
+    return out
+
+
+RECORD_HOURS = (1, 2, 6, 12, 24, 48)
+
+
+@app.get("/records")
+def records(user: Clinician = Depends(current_user), s: Session = Depends(db)):
+    """Every one of my patients summarised over the last 1, 2, 6, 12, 24 and 48 hours of the feed: readings,
+    average/min/max per vital, how many readings were Warning or Critical, and how many alerts opened.
+    Done in the database (one grouped query per window), so the page stays fast however long the history is."""
+    _audit_once(s, user.username, "VIEW RECORDS")
+    at = pipeline.feed_now(s)
+    pats = s.scalars(_visible(user)).all()
+    ids = [p.id for p in pats]
+    first = dict(s.execute(select(Reading.patient_id, func.min(Reading.sensor_time))
+                           .where(Reading.patient_id.in_(ids)).group_by(Reading.patient_id)).all()) if ids else {}
+    out = {"feed_time": at.isoformat() if at else None, "hours": list(RECORD_HOURS), "patients": []}
+    win: dict = {h: {} for h in RECORD_HOURS}
+    if at is not None and ids:
+        for h in RECORD_HOURS:
+            since = at - timedelta(hours=h)
+            cols = [Reading.patient_id, func.count(Reading.id),
+                    func.sum((Reading.status == "Warning").cast(Integer)),
+                    func.sum((Reading.status == "Critical").cast(Integer))]
+            for v in rules.VITALS:
+                c = getattr(Reading, v)
+                cols += [func.avg(c), func.min(c), func.max(c)]
+            for row in s.execute(select(*cols).where(Reading.patient_id.in_(ids), Reading.sensor_time > since)
+                                 .group_by(Reading.patient_id)).all():
+                pid, n, warn, crit, *agg = row
+                vit = {}
+                for i, v in enumerate(rules.VITALS):
+                    a, lo, hi = agg[3 * i: 3 * i + 3]
+                    vit[v] = None if a is None else {"avg": round(float(a), 1), "min": round(float(lo), 1),
+                                                     "max": round(float(hi), 1)}
+                win[h][pid] = {"readings": n, "warning": int(warn or 0), "critical": int(crit or 0), "vitals": vit}
+            for pid, n in s.execute(select(Alert.patient_id, func.count(Alert.id)).where(
+                    Alert.patient_id.in_(ids), Alert.kind == "clinical", Alert.first_sensor_time > since)
+                    .group_by(Alert.patient_id)).all():
+                win[h].setdefault(pid, {"readings": 0, "warning": 0, "critical": 0, "vitals": {}})["alerts"] = n
+    for p in pats:
+        row = {"id": p.id, "age": p.age, "risk_group": p.risk_group,
+               "data_from": first[p.id].isoformat() if p.id in first else None, "windows": {}}
+        for h in RECORD_HOURS:
+            w = win[h].get(p.id) or {"readings": 0, "warning": 0, "critical": 0, "vitals": {}}
+            w.setdefault("alerts", 0)
+            row["windows"][str(h)] = w
+        out["patients"].append(row)
     s.commit()
     return out
 

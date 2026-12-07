@@ -174,3 +174,18 @@ def test_t15_medical_history_tells_the_patients_story_to_their_own_clinician_onl
     assert len(notes) == 1 and notes[0]["text"] == "Phoned patient: feeling better."
     assert client.get(f"/patients/{p.patient_id}/history", headers=other).status_code == 403       # R5
     assert client.post(f"/patients/{p.patient_id}/notes", headers=other, json={"text": "should not work"}).status_code == 403
+
+
+# ---------------------------------------------------------------- records page (R8)
+def test_t16_records_summarise_my_patients_over_each_time_window(session, client, patel, jones):
+    p = demo_patient(0)                                   # dr.patel's patient
+    feed(session, p, 150)                                 # two and a half hours of readings
+    r = client.get("/records", headers=patel).json()
+    assert r["hours"] == [1, 2, 6, 12, 24, 48]
+    mine = {x["id"] for x in r["patients"]}
+    assert p.patient_id in mine and mine.isdisjoint({x["id"] for x in client.get("/records", headers=jones).json()["patients"]})
+    w = next(x for x in r["patients"] if x["id"] == p.patient_id)["windows"]
+    assert 55 <= w["1"]["readings"] <= 60 and 115 <= w["2"]["readings"] <= 120 and w["6"]["readings"] == 150
+    hr = w["2"]["vitals"]["heart_rate"]
+    assert hr["min"] <= hr["avg"] <= hr["max"]
+    assert client.get("/records").status_code == 401

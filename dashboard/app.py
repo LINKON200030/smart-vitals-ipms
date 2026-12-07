@@ -400,6 +400,45 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
   overflow-y: auto; z-index: 60;}
 .st-key-side::-webkit-scrollbar {width: 0;}
 
+/* ---- records ---- */
+.st-key-recopen [role="group"] {background: var(--card) !important; border: 1px solid var(--line) !important; border-radius: 13px;}
+.st-key-recopen [role="group"] input {background: transparent !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink);}
+.st-key-recopen [role="group"] button {background: transparent !important; color: var(--muted) !important;}
+.st-key-recview [data-testid="stButtonGroup"] {background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: fit-content;}
+.st-key-recview button {border: none !important; background: transparent !important; border-radius: 999px !important; box-shadow: none !important;}
+.st-key-recview button[aria-checked="true"] {background: var(--ink) !important;}
+.st-key-recview button[aria-checked="true"] * {color: var(--bg) !important;}
+.sv-rec-wrap {background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); overflow-x: auto;}
+.sv-rec {width: 100%%; border-collapse: separate; border-spacing: 0; min-width: 980px;}
+.sv-rec thead th {position: sticky; top: 0; background: var(--card); text-align: left; font-size: .74rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 16px 16px 12px; border-bottom: 1px solid var(--line);}
+.sv-rec thead th small {display: inline-block; margin-left: 6px; font-size: .62rem; letter-spacing: 0; text-transform: none;
+  color: var(--amber); background: color-mix(in srgb, var(--amber) 13%%, transparent); padding: 1px 6px; border-radius: 999px;}
+.sv-rec tbody tr + tr > * {border-top: 1px solid var(--line);}
+.sv-rec tbody tr:hover > * {background: color-mix(in srgb, var(--ink) 2.5%%, var(--card));}
+.sv-rec tbody th.sv-rp {text-align: left; padding: 16px 18px; min-width: 150px; vertical-align: middle; border-left: 4px solid var(--c);}
+.sv-rp b {display: block; font-family: 'Sora', var(--font); font-size: 1.15rem; color: var(--ink);}
+.sv-rp small {display: block; color: var(--muted); font-size: .76rem; margin: 2px 0 8px; font-weight: 500;}
+.sv-rp .sv-pc-pill {height: 22px; font-size: .68rem;}
+.sv-rc {padding: 12px; vertical-align: top; min-width: 132px;}
+.sv-rc > * {position: relative;}
+.sv-rc-crit {box-shadow: inset 0 3px 0 var(--red);} .sv-rc-warn {box-shadow: inset 0 3px 0 var(--amber);}
+.sv-rc-none span {display: block; text-align: center; color: var(--faint); font-size: .8rem; padding: 18px 0;}
+.sv-rc-grid {display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;}
+.sv-rc-grid div {display: flex; flex-direction: column;}
+.sv-rc-grid i {font-style: normal; font-size: .64rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase;}
+.sv-rc-grid b {font-size: .95rem; color: var(--ink); line-height: 1.2;}
+.sv-rc-grid small {display: none;}
+.sv-rc-bar {display: flex; height: 5px; border-radius: 99px; overflow: hidden; margin-top: 10px; background: var(--card2);}
+.sv-rc-foot {display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; font-size: .68rem; color: var(--muted);}
+.sv-rc-al {font-weight: 700; color: var(--red); background: color-mix(in srgb, var(--red) 11%%, transparent); padding: 1px 7px; border-radius: 999px;}
+.sv-rc-main b {font-family: 'Sora', var(--font); font-size: 1.45rem; color: var(--ink);}
+.sv-rc-main em {font-style: normal; color: var(--faint); margin: 0 1px;}
+.sv-rc-main small {margin-left: 4px; font-size: .7rem; color: var(--muted);}
+.sv-rc-rng {font-size: .76rem; color: var(--muted); margin-top: 2px;}
+.sv-rec-key {display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: .76rem; color: var(--muted);}
+.sv-rec-key i {display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;}
+
 @media (prefers-reduced-motion: reduce) {.stApp, .stApp * {animation: none !important; transition: none !important;}}
 </style>"""
 # The data table is drawn on a canvas that only knows Streamlit's light theme, so in dark mode it is inverted.
@@ -646,9 +685,9 @@ def login_page():
 def sidebar(patients: list, alerts: list) -> str:
     """The left menu, as in the design: brand, pages (Alerts shows how many are open), and the ward pulse."""
     role = st.session_state["role"]
-    pages = ["Triage board", "Patients", "Alerts"] + (["Audit"] if role == "admin" else [])
+    pages = ["Triage board", "Patients", "Records", "Alerts"] + (["Audit"] if role == "admin" else [])
     icons = {"Triage board": ":material/grid_view:", "Patients": ":material/group:", "Alerts": ":material/notifications:",
-             "Audit": ":material/history:"}
+             "Records": ":material/table_chart:", "Audit": ":material/history:"}
     n = len(alerts)
     with st.container(key="side"):
         st.markdown(f'<div class="sv-brand">{LOGO}<span>Smart Vitals</span></div>', unsafe_allow_html=True)
@@ -931,6 +970,108 @@ def patients_page(meta: dict):
                         try_open(pid)
 
 
+def _fmt(v: str, x) -> str:
+    if x is None:
+        return "–"
+    return f"{x:.1f}" if v in ("temperature", "glucose") else f"{x:.0f}"
+
+
+REC_VIEWS = {"overview": "Overview", "heart_rate": "Heart rate", "spo2": "SpO2", "bp": "Blood pressure",
+             "temperature": "Temperature", "glucose": "Glucose"}
+
+
+def _rec_cell(w: dict, view: str) -> str:
+    """One patient over one time window."""
+    vit, n = w["vitals"] or {}, w["readings"]
+    if not n:
+        return '<td class="sv-rc sv-rc-none"><span>No data</span></td>'
+    tone = " sv-rc-crit" if w["critical"] else (" sv-rc-warn" if w["warning"] else "")
+    alerts = f'<span class="sv-rc-al">{w["alerts"]} alert{"s" if w["alerts"] != 1 else ""}</span>' if w["alerts"] else ""
+    if view == "overview":
+        def one(k, v, pick, unit=""):
+            x = (vit.get(v) or {}).get(pick)
+            return f'<div><i>{k}</i><b>{_fmt(v, x)}</b><small>{unit}</small></div>'
+        sb, db = vit.get("systolic_bp") or {}, vit.get("diastolic_bp") or {}
+        bp = f'{_fmt("systolic_bp", sb.get("avg"))}/{_fmt("diastolic_bp", db.get("avg"))}'
+        ok = max(n - w["warning"] - w["critical"], 0)
+        bar = (f'<div class="sv-rc-bar"><span style="flex:{ok};background:var(--green)"></span>'
+               f'<span style="flex:{w["warning"]};background:var(--amber)"></span>'
+               f'<span style="flex:{w["critical"]};background:var(--red)"></span></div>')
+        return (f'<td class="sv-rc{tone}"><div class="sv-rc-grid">{one("HR", "heart_rate", "avg")}'
+                f'{one("SpO2", "spo2", "min", "%")}<div><i>BP</i><b>{bp}</b></div>'
+                f'{one("Temp", "temperature", "max", "°")}</div>{bar}'
+                f'<div class="sv-rc-foot"><span>{n} readings</span>{alerts}</div></td>')
+    if view == "bp":
+        sb, db = vit.get("systolic_bp"), vit.get("diastolic_bp")
+        if not sb:
+            return '<td class="sv-rc sv-rc-none"><span>No data</span></td>'
+        main = f'{_fmt("systolic_bp", sb["avg"])}<em>/</em>{_fmt("diastolic_bp", (db or {}).get("avg"))}'
+        rng = f'SBP {sb["min"]:.0f}–{sb["max"]:.0f}'
+        unit = "mmHg"
+    else:
+        x = vit.get(view)
+        if not x:
+            return '<td class="sv-rc sv-rc-none"><span>No data</span></td>'
+        main, unit = _fmt(view, x["avg"]), VITALS[view][1]
+        rng = f'{_fmt(view, x["min"])}–{_fmt(view, x["max"])}'
+    return (f'<td class="sv-rc{tone}"><div class="sv-rc-main"><b>{main}</b><small>{unit}</small></div>'
+            f'<div class="sv-rc-rng">range {rng}</div><div class="sv-rc-foot"><span>avg of {n}</span>{alerts}</div></td>')
+
+
+def records_page(meta: dict):
+    """Records: every one of my patients over 1, 2, 6, 12, 24 and 48 hours, side by side."""
+    data = api("GET", "/records").json()
+    board = api("GET", "/board").json()
+    now_ = pd.Timestamp(data["feed_time"]) if data["feed_time"] else None
+    status = {p["id"]: p for p in board["patients"]}
+    names = dict((k, n) for k, n, *_ in LANES)
+    colours = dict((k, c) for k, _, c, _ in LANES)
+    st.markdown(hero("Records", f"{len(data['patients'])} patients · 1 to 48 hours side by side · "
+                                f"data up to {hhmm(meta['feed_time'])} UTC"), unsafe_allow_html=True)
+    c = st.columns([3.2, 1.3, 1], vertical_alignment="center")
+    with c[0]:
+        view = st.segmented_control("Show", list(REC_VIEWS), default="overview", key="recview",
+                                    label_visibility="collapsed", format_func=REC_VIEWS.get) or "overview"
+    pick = c[1].selectbox("Open", [p["id"] for p in data["patients"]], index=None, key="recopen",
+                          placeholder="Open a patient…", label_visibility="collapsed")
+    if pick:
+        st.session_state.pop("recopen", None)
+        st.session_state["patient"] = pick
+        st.rerun()
+    rows = []
+    for p in data["patients"]:
+        for h in data["hours"]:
+            w = p["windows"][str(h)]
+            r = {"patient": p["id"], "hours": h, "readings": w["readings"], "warning": w["warning"],
+                 "critical": w["critical"], "alerts": w["alerts"]}
+            for v in VITALS:
+                x = (w["vitals"] or {}).get(v) or {}
+                r.update({f"{v}_avg": x.get("avg"), f"{v}_min": x.get("min"), f"{v}_max": x.get("max")})
+            rows.append(r)
+    c[2].download_button("CSV", pd.DataFrame(rows).to_csv(index=False), "smart-vitals-records.csv", "text/csv",
+                         icon=":material/download:", width="stretch", key="reccsv")
+    # how much history exists: a 48 h column on a feed that started 3 h ago is marked as partial
+    starts = [pd.Timestamp(p["data_from"]) for p in data["patients"] if p["data_from"]]
+    span_h = (now_ - min(starts)).total_seconds() / 3600 if (now_ is not None and starts) else 0
+    head = "".join(f'<th>{h} h{"<small>partial</small>" if h > span_h + 0.05 else ""}</th>' for h in data["hours"])
+    body = ""
+    for p in data["patients"]:
+        b = status.get(p["id"])
+        lane = lane_of(b, board["alerts"]) if b else "stable"
+        body += (f'<tr><th class="sv-rp" style="--c:{colours[lane]}"><b>{p["id"]}</b>'
+                 f'<small>{p["age"]} y · {p["risk_group"]} risk</small>'
+                 f'<span class="sv-pc-pill"><span class="sv-dot"></span>{names[lane]}</span></th>'
+                 + "".join(_rec_cell(p["windows"][str(h)], view) for h in data["hours"]) + "</tr>")
+    legend = ('<div class="sv-rec-key"><span><i style="background:var(--green)"></i>Normal</span>'
+              '<span><i style="background:var(--amber)"></i>had Warning readings</span>'
+              '<span><i style="background:var(--red)"></i>had Critical readings</span>'
+              + ("<span>Overview: average heart rate, lowest SpO2, average BP, highest temperature</span>"
+                 if view == "overview" else f"<span>{REC_VIEWS[view]}: average, with the lowest and highest</span>")
+              + "</div>")
+    st.markdown(f'<div class="sv-rec-wrap"><table class="sv-rec"><thead><tr><th class="sv-rp">Patient</th>{head}'
+                f'</tr></thead><tbody>{body}</tbody></table></div>{legend}', unsafe_allow_html=True)
+
+
 def alerts_page(meta: dict):
     """Alerts sorted by what they ask of the clinician: critical pages, reviews, data problems, and what was handled."""
     open_ = api("GET", "/board").json()["alerts"]
@@ -1173,6 +1314,8 @@ else:
                 alerts_page(meta)
             elif page == "Audit":
                 audit_page()
+            elif page == "Records" and "patient" not in st.session_state:
+                records_page(meta)
             elif page == "Patients" and "patient" not in st.session_state:
                 patients_page(meta)
             elif "patient" in st.session_state:
