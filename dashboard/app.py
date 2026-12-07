@@ -332,6 +332,56 @@ button[data-testid^="stBaseButton-primary"]:hover {filter: brightness(1.1); back
   color: var(--ink); font-size: .82rem; line-height: 1.5;}
 [data-testid="stDialog"] [role="dialog"] {background: var(--card) !important; border-radius: 22px !important;}
 
+/* ---- alerts: one look per kind ---- */
+.sv-c-page {--c: var(--red);} .sv-c-review {--c: var(--amber);} .sv-c-data {--c: #64748B;} .sv-c-done {--c: var(--green);}
+[class*="st-key-al-page-"] {--c: var(--red);} [class*="st-key-al-review-"] {--c: var(--amber);}
+[class*="st-key-al-data-"] {--c: #64748B;} [class*="st-key-al-done-"] {--c: var(--green);}
+[class*="st-key-al-"] {position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 18px 20px 18px 24px !important; margin-bottom: 4px; box-shadow: var(--shadow); overflow: hidden;}
+[class*="st-key-al-"]::before {content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--c);}
+[class*="st-key-al-page-"] {background: color-mix(in srgb, var(--red) 7%%, var(--card)); border-color: color-mix(in srgb, var(--red) 28%%, transparent);}
+[class*="st-key-al-review-"] {border-color: color-mix(in srgb, var(--amber) 30%%, transparent);}
+[class*="st-key-al-data-"] {border-style: dashed; border-color: color-mix(in srgb, #64748B 45%%, transparent); box-shadow: none;}
+[class*="st-key-al-done-"] {opacity: .62; box-shadow: none;}
+[class*="st-key-al-done-"]::before {width: 3px;}
+.sv-al {display: flex; gap: 16px; align-items: flex-start;}
+.sv-al-ico {flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 14%%, transparent); color: var(--c);}
+.sv-al-ico svg {width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;}
+[class*="st-key-al-page-"] .sv-al-ico {background: var(--red); color: #fff; animation: sv-ring 1.6s ease-out infinite;}
+.sv-al-body {flex: 1; min-width: 0;}
+.sv-al-top {display: flex; align-items: center; flex-wrap: wrap; gap: 10px;}
+.sv-al-pill {font-size: .68rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c);
+  background: color-mix(in srgb, var(--c) 13%%, transparent); padding: 4px 9px; border-radius: 999px;}
+.sv-al-pid {font-family: 'Sora', var(--font); font-size: 1.2rem; color: var(--ink);}
+.sv-al-time {font-size: .8rem; color: var(--muted);}
+.sv-atag {font-size: .72rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px;}
+.sv-al-vit {display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px;}
+.sv-av {display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 10px; border-radius: 10px; background: var(--card2);
+  font-weight: 700; font-size: .9rem; color: var(--ink);}
+.sv-av i {font-style: normal; font-weight: 600; font-size: .72rem; color: var(--muted);}
+.sv-av small {font-size: .7rem; color: var(--muted); font-weight: 500;}
+.sv-av.hot {background: color-mix(in srgb, var(--c) 14%%, transparent); color: var(--c);}
+.sv-al-why {margin-top: 10px; font-size: .84rem; line-height: 1.5; color: var(--ink);}
+.sv-al-meta {margin-top: 8px; font-size: .75rem; color: var(--muted);}
+[class*="st-key-al-review-"] button, [class*="st-key-al-data-"] button {border-radius: 12px !important; height: 42px;}
+[class*="st-key-al-page-"] button {border-radius: 12px !important; height: 42px; font-weight: 700;}
+.sv-asum {display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 4px 0 18px;}
+.sv-asum-c {display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  padding: 16px 18px; box-shadow: var(--shadow); border-top: 4px solid var(--c);}
+.sv-asum-c b {display: block; font-family: 'Sora', var(--font); font-size: 1.7rem; line-height: 1; color: var(--ink);}
+.sv-asum-c span:not(.sv-al-ico) {display: block; font-weight: 700; font-size: .9rem; color: var(--ink); margin-top: 4px;}
+.sv-asum-c small {display: block; font-size: .74rem; color: var(--muted);}
+.sv-asec {display: flex; align-items: center; gap: 10px; margin: 18px 0 4px; font-family: 'Sora', var(--font); font-weight: 700;
+  font-size: 1.05rem; color: var(--ink);}
+.sv-asec .sv-dot {width: 10px; height: 10px; background: var(--c);}
+.sv-asec i {font-style: normal; font-size: .75rem; font-weight: 700; color: var(--c); background: color-mix(in srgb, var(--c) 13%%, transparent);
+  padding: 2px 9px; border-radius: 999px;}
+.st-key-afilter [data-testid="stButtonGroup"] {background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: fit-content;}
+.st-key-afilter button {border: none !important; background: transparent !important; border-radius: 999px !important; box-shadow: none !important;}
+.st-key-afilter button[aria-checked="true"] {background: var(--ink) !important;}
+.st-key-afilter button[aria-checked="true"] * {color: var(--bg) !important;}
+
 @media (prefers-reduced-motion: reduce) {.stApp, .stApp * {animation: none !important; transition: none !important;}}
 </style>"""
 # The data table is drawn on a canvas that only knows Streamlit's light theme, so in dark mode it is inverted.
@@ -630,37 +680,59 @@ def short_why(reasons: list) -> str:
     return reasons[0].split(" (")[0] + (f" (+{more} more)" if more > 0 else "")
 
 
-def alert_card(a: dict, key: str):
+ICONS = {   # small line icons, one per kind of alert
+    "page": '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6"/>',
+    "review": '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    "data": '<path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M9 16a5 5 0 0 1 6 0"/>'
+            '<path d="M3 3l18 18"/>',
+    "done": '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+}
+CATS = {   # name on the card, colour, the button
+    "page": ("Critical · page", None, "Acknowledge"),
+    "review": ("Review", None, "Mark as seen"),
+    "data": ("Data problem", None, "Mark as seen"),
+    "done": ("Handled", None, None),
+}
+
+
+def alert_cat(a: dict) -> str:
+    if a["state"] != "open":
+        return "done"
     if a["kind"] == "sensor":
-        colour, title = GREY, f"CHECK DATA · {a['patient_id']}"
-    elif a["level"] == "review":
-        colour, title = AMBER, f"REVIEW · {a['patient_id']}"
-    else:
-        colour, title = RED, f"PAGE · {a['patient_id']}"
-    with st.container(key=f"card-{key}-{a['id']}"):
-        extra = ("  ·  ⏫ escalated to on-call" if a["escalated_at"] else "") + \
-                ("  ·  📱 also raised on the phone while offline" if a["seen_on_phone"] else "")
-        v = a["vitals"] or {}
-        vitals = "  ·  ".join(f"{VITALS[k][0]} <b>{v[k]:g}</b> {VITALS[k][1]}" for k in VITALS if v.get(k) is not None)
-        why = "; ".join(a["reasons"]) if a["reasons"] else ""
-        st.markdown(f'<div class="sv-why" style="--c:{colour}"><b>{title}</b> · since {hhmm(a["first_sensor_time"])} UTC{extra}'
-                    + (f'<div class="sv-muted">{vitals}</div>' if vitals else "")
-                    + (f'<div style="margin-top:4px">Why: {why}</div>' if why else "") + "</div>",
-                    unsafe_allow_html=True)
-        meta = f"{a['readings']} reading(s) in this episode"
-        if a["confidence"] is not None:
-            meta += f" · model confidence {a['confidence']:.0%}"
-        meta += " · episode ended" if a["ended_at"] else " · ongoing"
-        c = st.columns([3, 2], vertical_alignment="center")
-        c[0].caption(meta)
-        if a["state"] == "open":
-            label = "Acknowledge" if a["kind"] == "clinical" and a["level"] == "page" else "Mark as seen"
-            if c[1].button(label, key=f"ack-{key}-{a['id']}", width="stretch",
-                           type="primary" if label == "Acknowledge" else "secondary"):
-                api("POST", f"/alerts/{a['id']}/ack")
-                st.rerun()
-        else:
-            c[1].caption(f"✓ {a['acknowledged_by']} at {hhmm(a['acknowledged_at'])} UTC")
+        return "data"
+    return "review" if a["level"] == "review" else "page"
+
+
+def alert_card(a: dict, key: str):
+    """One alert. Each kind looks different at a glance: critical (red, filled), review (amber), data problem
+    (grey, dashed, sensor icon), handled (faded, with a tick)."""
+    cat = alert_cat(a)
+    label, _, action = CATS[cat]
+    v = a["vitals"] or {}
+    why = "; ".join(a["reasons"]) if a["reasons"] else ""
+    vit = "".join(f'<span class="sv-av{" hot" if VITALS[k][0].split()[0] in why else ""}"><i>{SHORT[k]}</i>{v[k]:g}'
+                  f'<small>{VITALS[k][1]}</small></span>' for k in VITALS if v.get(k) is not None)
+    tags = ("<span class='sv-atag'>⏫ escalated to on-call</span>" if a["escalated_at"] else "") + \
+           ("<span class='sv-atag'>📱 raised on the phone offline</span>" if a["seen_on_phone"] else "")
+    meta = f"{a['readings']} reading(s)"
+    if a["confidence"] is not None:
+        meta += f" · model {a['confidence']:.0%} sure"
+    meta += " · ended" if a["ended_at"] else " · ongoing"
+    if cat == "done":
+        meta = f"✓ {a['acknowledged_by']} at {hhmm(a['acknowledged_at'])} UTC · " + meta
+    with st.container(key=f"al-{cat}-{key}-{a['id']}"):
+        c = st.columns([5, 1.35] if action else [1], vertical_alignment="center", gap="medium")
+        c[0].markdown(
+            f'<div class="sv-al"><span class="sv-al-ico"><svg viewBox="0 0 24 24">{ICONS[cat]}</svg></span>'
+            f'<div class="sv-al-body"><div class="sv-al-top"><span class="sv-al-pill">{label}</span>'
+            f'<b class="sv-al-pid">{a["patient_id"]}</b><span class="sv-al-time">since {hhmm(a["first_sensor_time"])} UTC</span>{tags}</div>'
+            + (f'<div class="sv-al-vit">{vit}</div>' if vit else "")
+            + (f'<div class="sv-al-why">{why}</div>' if why else "")
+            + f'<div class="sv-al-meta">{meta}</div></div></div>', unsafe_allow_html=True)
+        if action and c[1].button(action, key=f"ack-{key}-{a['id']}", width="stretch",
+                                  type="primary" if cat == "page" else "secondary"):
+            api("POST", f"/alerts/{a['id']}/ack")
+            st.rerun()
 
 
 def quality_chips(p: dict) -> str:
@@ -842,19 +914,30 @@ def patients_page(meta: dict):
 
 
 def alerts_page(meta: dict):
-    """Every open alert in one place, grouped by what it asks of the clinician."""
-    alerts = api("GET", "/board").json()["alerts"]
-    st.markdown(hero("Alerts", f"{len(alerts)} open · data up to {hhmm(meta['feed_time'])} UTC"), unsafe_allow_html=True)
-    groups = [("Pages", RED, "Answer these first", [a for a in alerts if a["kind"] == "clinical" and a["level"] == "page"]),
-              ("Reviews", AMBER, "Look when you can", [a for a in alerts if a["kind"] == "clinical" and a["level"] == "review"]),
-              ("Data problems", GREY, "Phones and sensors", [a for a in alerts if a["kind"] == "sensor"])]
-    for col, (name, colour, hint, items) in zip(st.columns(3, gap="medium"), groups):
-        with col:
-            st.markdown(lane_head(name, colour, hint, len(items)), unsafe_allow_html=True)
-            for a in items:
-                alert_card(a, "all")
-            if not items:
-                st.markdown('<div class="sv-empty">Nothing here.</div>', unsafe_allow_html=True)
+    """Alerts sorted by what they ask of the clinician: critical pages, reviews, data problems, and what was handled."""
+    open_ = api("GET", "/board").json()["alerts"]
+    done = api("GET", "/alerts", params={"state": "acknowledged"}).json() or []
+    by = {c: [a for a in open_ if alert_cat(a) == c] for c in ("page", "review", "data")}
+    by["done"] = done[:30]
+    st.markdown(hero("Alerts", f"{len(open_)} open · {len(done)} handled · data up to {hhmm(meta['feed_time'])} UTC"),
+                unsafe_allow_html=True)
+    hints = {"page": "Answer these first", "review": "Look when you can", "data": "Phones and sensors", "done": "Acknowledged or cleared"}
+    names = {"page": "Critical", "review": "Review", "data": "Data problems", "done": "Handled"}
+    st.markdown('<div class="sv-asum">' + "".join(
+        f'<div class="sv-asum-c sv-c-{c}"><span class="sv-al-ico"><svg viewBox="0 0 24 24">{ICONS[c]}</svg></span>'
+        f'<div><b>{len(done) if c == "done" else len(by[c])}</b><span>{names[c]}</span><small>{hints[c]}</small></div></div>'
+        for c in by) + "</div>", unsafe_allow_html=True)
+    pick = st.segmented_control("Show", ["all", "page", "review", "data", "done"], default="all", key="afilter",
+                                label_visibility="collapsed",
+                                format_func=lambda c: "All open" if c == "all" else names[c]) or "all"
+    cats = ["page", "review", "data"] if pick == "all" else [pick]
+    for c in cats:
+        st.markdown(f'<div class="sv-asec sv-c-{c}"><span class="sv-dot"></span>{names[c]}<i>{len(by[c])}</i></div>',
+                    unsafe_allow_html=True)
+        for a in by[c]:
+            alert_card(a, "all")
+        if not by[c]:
+            st.markdown('<div class="sv-empty">Nothing here right now.</div>', unsafe_allow_html=True)
 
 
 def history_tab(pid: str):
