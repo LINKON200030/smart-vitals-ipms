@@ -164,23 +164,26 @@ def process(s: Session, msg: dict, predict: Callable[[list, dict], dict], seam: 
     late = newest is not None and t < newest
     reading = Reading(msg_id=msg["msg_id"], patient_id=p.id, sensor_time=t, sensor_faults=faults, late=late,
                       edge_flag=bool(msg.get("edge_alert")), **vitals)
+    # Read the recent readings and ask the model BEFORE writing anything. Nothing is locked while the model runs,
+    # so the API is never kept waiting behind it (SQLite, used by the quick local demo, allows one writer at a time).
+    earlier = s.scalars(select(Reading).where(Reading.patient_id == p.id, Reading.sensor_time <= t,
+                                              Reading.sensor_time >= t - timedelta(minutes=90))
+                        .order_by(Reading.sensor_time.desc(), Reading.id.desc()).limit(features.WINDOW - 1)).all()
+    window = [_vitals(r) for r in reversed(earlier)] + [_vitals(reading)]
+    answer = predict(window, patient_dict(p))
+    limit_status, limit_why = rules.threshold_status(_smoothed(window), limits_for(s, p.id))
+    ranges = personal_ranges(s, p.id)
+
     s.add(reading)
     try:
         s.flush()
     except IntegrityError:          # two copies arrived at the same moment
         s.rollback()
         return {"result": "duplicate"}
-
-    recent = s.scalars(select(Reading).where(Reading.patient_id == p.id, Reading.sensor_time <= t,
-                                             Reading.sensor_time >= t - timedelta(minutes=90))
-                       .order_by(Reading.sensor_time.desc(), Reading.id.desc()).limit(features.WINDOW)).all()
-    window = [_vitals(r) for r in reversed(recent)]
-    answer = predict(window, patient_dict(p))
-    limit_status, limit_why = rules.threshold_status(_smoothed(window), limits_for(s, p.id))
     reading.model_status, reading.confidence = answer["status"], answer["confidence"]
     reading.status = rules.more_severe(answer["status"], limit_status)
     reasons = (limit_why if limit_status == "Critical" else []) + answer.get("reasons", [])
-    level = rules.alert_level(reading.status, limit_status, vitals, personal_ranges(s, p.id))
+    level = rules.alert_level(reading.status, limit_status, vitals, ranges)
     if level == "review":
         reasons = ["Unusual, but inside the range set for this patient: review, no page"] + reasons
 

@@ -2,7 +2,7 @@
 # Author: Shahadat Hossain | Student ID: 98165624 | BSc Computer Science, Ravensbourne University London
 """Feed simulated readings straight into the pipeline (no MQTT), one simulated minute per second.
 
-Used by scripts/run_local.sh so the dashboard has live data without Docker. Patient P001 deteriorates at minute 5; every 4th phone (P003, P007, P011) is on "app 2.0"; one phone goes silent at minute 35.
+Used by scripts/run_local.sh so the dashboard has live data without Docker. Patient P001 deteriorates at minute 5; every 4th phone (P003, P007, P011) is on "app 2.0"; P006's phone (one of Dr Patel's patients) goes silent at minute 35.
 """
 import os
 import time
@@ -27,7 +27,7 @@ while True:
         for p, st in zip(patients, streams):
             row = st.step()
             i = patients.index(p)
-            if row["dropped"] or (i == 8 and minute >= 35):      # the 9th patient's phone goes silent at minute 35
+            if row["dropped"] or (i == 5 and minute >= 35):      # P006's phone goes silent at minute 35
                 continue
             msg = {"msg_id": f"{p.patient_id}-{start:%H%M%S}-{minute}", "patient_id": p.patient_id,
                    "sensor_time": (start + timedelta(minutes=minute)).isoformat(), **{v: row[v] for v in rules.VITALS}}

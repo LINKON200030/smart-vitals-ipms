@@ -6,7 +6,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 
 from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint,
-                        create_engine, inspect, text)
+                        create_engine, event, inspect, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -148,9 +148,18 @@ def make_engine(url: str | None = None):
     if url.startswith("sqlite") and ":memory:" in url:
         return create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
     if url.startswith("sqlite"):
-        # The quick local demo has two writers (the feed and the API) on one SQLite file: wait up to 30 s for the
-        # other writer instead of failing with "database is locked". Docker uses PostgreSQL and never needs this.
-        return create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+        # The quick local demo has two writers (the feed and the API) on one SQLite file. In WAL mode readers never
+        # wait for a writer, so a page never stalls behind the feed; writers still wait their turn (up to 30 s)
+        # instead of failing with "database is locked". Docker uses PostgreSQL and never needs this.
+        engine = create_engine(url, connect_args={"check_same_thread": False, "timeout": 30})
+
+        @event.listens_for(engine, "connect")
+        def _wal(dbapi_conn, _record):
+            cur = dbapi_conn.cursor()
+            cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA synchronous=NORMAL")
+            cur.close()
+        return engine
     return create_engine(url, pool_pre_ping=True)
 
 

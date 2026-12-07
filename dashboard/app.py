@@ -19,6 +19,8 @@ import re
 from datetime import timedelta
 
 import pandas as pd
+import sys
+
 import requests
 import streamlit as st
 
@@ -470,8 +472,13 @@ def api(method: str, path: str, **kw):
         return _MEMO[key]
     headers = {"Authorization": f"Bearer {st.session_state.get('token', '')}"}
     try:
-        r = _http().request(method, API + path, headers=headers, timeout=10, **kw)
-    except requests.RequestException:
+        try:
+            r = _http().request(method, API + path, headers=headers, timeout=10, **kw)
+        except requests.ConnectionError:
+            # A pooled keep-alive connection the server had just closed: try once more on a fresh one.
+            r = _http().request(method, API + path, headers=headers, timeout=10, **kw)
+    except requests.RequestException as e:
+        print(f"API unreachable: {method} {path}: {e!r}", file=sys.stderr, flush=True)
         # Tell the truth: never show old numbers as if they were live.
         st.error("⚠️ Cannot reach the Smart Vitals API. Nothing on this screen is live. "
                  "Patients are still monitored by their phones; call the on-call team if this lasts.")

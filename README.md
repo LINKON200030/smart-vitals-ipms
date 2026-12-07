@@ -74,7 +74,7 @@ PYTHONPATH=src python scripts/seam_test.py
 PYTHONPATH=src python scripts/probe_model.py
 PYTHONPATH=src python scripts/polling_cost.py
 ```
-In the Docker demo, patient P001 starts to deteriorate at simulated minute 5, P009's phone goes silent at minute 30, the network is cut for 10 minutes at minute 40, and every 4th phone runs "app 2.0" (change these in `.env`). One simulated minute passes per second. Set `SEAM=tolerant` to see the silent failure the adapter prevents.
+In the Docker demo, patient P001 starts to deteriorate at simulated minute 5, P006's phone (one of Dr Patel's patients) goes silent at minute 30, the network is cut for 10 minutes at minute 40, and every 4th phone runs "app 2.0" (change these in `.env`). One simulated minute passes per second. Set `SEAM=tolerant` to see the silent failure the adapter prevents.
 
 ## Assumptions and limitations
 [`docs/assumptions.md`](docs/assumptions.md). The main limits:
