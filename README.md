@@ -85,5 +85,9 @@ In the Docker demo, patient P001 starts to deteriorate at simulated minute 5, P0
 - No patient view; the dashboard is served over HTTP inside the demo (a real deployment needs HTTPS in front); login has no rate limit; the phone's buffer key is stored beside the buffer.
 - Cloud deployment is planned (UK region) but the prototype runs on one machine.
 
+## AI Use Case Declaration
+
+I use Anthropic Claude (Claude.ai) mainly for research, clarifying complex information, understanding code when I'm stuck, and getting quick explanations or help with small technical research tasks.
+
 ## References
 Harvard style: [`docs/report/references.md`](docs/report/references.md).
